@@ -13,8 +13,13 @@ const sourceDbPath = process.env.DB_PATH || path.join(__dirname, '../../database
 const externalBackupDir = process.env.BACKUP_DIR || path.join(os.homedir(), 'Respaldos_Privados_SINAC');
 const logPath = path.join(__dirname, 'respaldo.log');
 
-// Clave de cifrado derivada desde variable de entorno (o clave de respaldo institucional en pruebas)
-const passphrase = process.env.BACKUP_PASSPHRASE || 'SINAC-Tenorio-Respaldo-2026-ClaveSegura!';
+// Clave de cifrado obtenida exclusivamente desde la variable de entorno
+const passphrase = process.env.BACKUP_PASSPHRASE;
+
+if (!passphrase || passphrase.trim() === '') {
+  console.error('[ERROR] La variable de entorno BACKUP_PASSPHRASE no está configurada o está vacía.');
+  process.exit(1);
+}
 
 async function ejecutarRespaldo() {
   const inicio = performance.now();

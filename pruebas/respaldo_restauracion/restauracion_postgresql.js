@@ -311,6 +311,7 @@ function ejecutarRestauracionPostgreSQL() {
   }
 
   // 5. Verificar integridad, conteos y unicidad después de la restauración
+  const conteoOrigen = Number(ejecutarPsqlQuery("SELECT COUNT(*) FROM reservaciones;", dbConfig.sourceDatabase));
   const conteoRestaurado = Number(
     ejecutarPsqlQuery('SELECT COUNT(*) FROM reservaciones;', dbConfig.cleanDatabase)
   );

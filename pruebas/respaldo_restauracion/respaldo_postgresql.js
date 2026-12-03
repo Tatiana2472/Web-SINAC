@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -19,76 +18,57 @@ const psqlBin = fs.existsSync(path.join(PG_BIN_DIR, 'psql.exe'))
   ? path.join(PG_BIN_DIR, 'psql.exe')
   : 'psql';
 
-function parseDatabaseUrl(databaseUrl) {
-  let parsed;
-  try {
-    parsed = new URL(databaseUrl);
-  } catch {
-    throw new Error('DATABASE_URL no tiene un formato PostgreSQL válido');
-  }
-
-  if (parsed.protocol !== 'postgres:' && parsed.protocol !== 'postgresql:') {
-    throw new Error('DATABASE_URL debe usar el esquema postgres:// o postgresql://');
-  }
-
-  return {
-    host: parsed.hostname,
-    port: parsed.port || '5432',
-    database: decodeURIComponent(parsed.pathname.replace(/^\//, '')),
-    user: decodeURIComponent(parsed.username),
-    password: decodeURIComponent(parsed.password),
-  };
-}
-
-let dbConfig;
 if (process.env.DATABASE_URL) {
-  dbConfig = parseDatabaseUrl(process.env.DATABASE_URL);
-} else {
-  const missing = [
-    ['DB_HOST', process.env.DB_HOST],
-    ['DB_PORT', process.env.DB_PORT],
-    ['DB_DATABASE', process.env.DB_DATABASE],
-    ['DB_USERNAME', process.env.DB_USERNAME],
-    ['DB_PASSWORD', process.env.DB_PASSWORD],
-  ].filter(([, value]) => !value).map(([name]) => name);
-
-  if (missing.length > 0) {
-    console.error(
-      `[SEGURIDAD] Configuración incompleta. Falta: ${missing.join(', ')}. ` +
-      'Configure DATABASE_URL o todas las variables DB_*.'
-    );
-    process.exit(1);
-  }
-
-  dbConfig = {
-    host: process.env.DB_HOST,
-    port: String(process.env.DB_PORT),
-    database: process.env.DB_DATABASE,
-    user: process.env.DB_USERNAME,
-    password: process.env.DB_PASSWORD,
-  };
-}
-
-if (!dbConfig.host || !dbConfig.port || !dbConfig.database || !dbConfig.user || !dbConfig.password) {
-  console.error('[SEGURIDAD] La configuración de PostgreSQL debe incluir host, puerto, base, usuario y contraseña.');
+  console.error('[SEGURIDAD] DATABASE_URL no está permitido en el respaldo de laboratorio.');
   process.exit(1);
 }
 
-if (!process.env.BACKUP_DIR) {
-  console.error('[SEGURIDAD] Debe configurarse explícitamente BACKUP_DIR.');
+const missing = [
+  ['DB_HOST', process.env.DB_HOST],
+  ['DB_PORT', process.env.DB_PORT],
+  ['DB_DATABASE', process.env.DB_DATABASE],
+  ['DB_USERNAME', process.env.DB_USERNAME],
+  ['DB_PASSWORD', process.env.DB_PASSWORD],
+  ['BACKUP_PASSPHRASE', process.env.BACKUP_PASSPHRASE],
+].filter(([, value]) => !value).map(([name]) => name);
+
+if (missing.length > 0) {
+  console.error(`[SEGURIDAD] Configuración incompleta. Falta: ${missing.join(', ')}.`);
   process.exit(1);
 }
 
-// Almacenamiento privado configurado explícitamente por el operador.
-const externalBackupDir = path.resolve(process.env.BACKUP_DIR);
+if (process.env.DB_HOST.toLowerCase() !== '127.0.0.1' && process.env.DB_HOST.toLowerCase() !== 'localhost') {
+  console.error('[SEGURIDAD] Solo se permite el laboratorio PostgreSQL en 127.0.0.1.');
+  process.exit(1);
+}
+
+if (String(process.env.DB_PORT) !== '15432') {
+  console.error('[SEGURIDAD] Solo se permite el puerto PostgreSQL 15432.');
+  process.exit(1);
+}
+
+if (!/^sinac_lab_test_[a-z0-9_]+$/.test(process.env.DB_DATABASE)) {
+  console.error('[SEGURIDAD] La base debe comenzar y cumplir el patrón sinac_lab_test_*.');
+  process.exit(1);
+}
+
+const laboratorioBackupDir = 'C:\\Users\\tatia\\Respaldos_Laboratorio_SINAC_PG';
+if (!process.env.BACKUP_DIR || path.resolve(process.env.BACKUP_DIR).toLowerCase() !== laboratorioBackupDir.toLowerCase()) {
+  console.error('[SEGURIDAD] BACKUP_DIR debe ser exactamente C:\\Users\\tatia\\Respaldos_Laboratorio_SINAC_PG.');
+  process.exit(1);
+}
+
+const dbConfig = {
+  host: '127.0.0.1',
+  port: '15432',
+  database: process.env.DB_DATABASE,
+  user: process.env.DB_USERNAME,
+  password: process.env.DB_PASSWORD,
+};
+
+const externalBackupDir = laboratorioBackupDir;
 const logPath = path.join(__dirname, 'respaldo_postgresql.log');
-// La clave de cifrado debe configurarse fuera del código.
 const passphrase = process.env.BACKUP_PASSPHRASE;
-
-if (!passphrase) {
-  console.error('[SEGURIDAD] Falta configurar BACKUP_PASSPHRASE.');
-  process.exit(1);
-}
 
 function buildPgEnv() {
   const env = { ...process.env };
@@ -114,6 +94,16 @@ async function ejecutarRespaldoPostgreSQL() {
   fs.mkdirSync(externalBackupDir, { recursive: true });
 
   const nombreArchivoBase = `pg_sinac_${fileStamp}`;
+  for (const candidate of [
+    path.join(externalBackupDir, `${nombreArchivoBase}.dump`),
+    path.join(externalBackupDir, `${nombreArchivoBase}.dump.enc`),
+    path.join(externalBackupDir, `${nombreArchivoBase}.sha256`),
+  ]) {
+    if (fs.existsSync(candidate)) {
+      throw new Error(`El nombre de respaldo ya existe y no será sobrescrito: ${path.basename(candidate)}`);
+    }
+  }
+
   const tempDumpPath = path.join(
     externalBackupDir,
     `${nombreArchivoBase}.dump`
@@ -139,7 +129,7 @@ async function ejecutarRespaldoPostgreSQL() {
   log(`Motor de base de datos: PostgreSQL 18.6 (pg_dump formato personalizado -Fc)`);
   log(`Base de datos origen: ${dbConfig.database} (Host: ${dbConfig.host}:${dbConfig.port})`);
   log(`Directorio configurado para la copia cifrada: ${externalBackupDir}`);
-  log('Nota: la ubicación configurada es una carpeta local privada; no se declara copia externa independiente.');
+  log('Alcance: LABORATORIO LOCAL (no equivale a almacenamiento externo independiente ni a producción).');
 
   // 1. Consultar estado y conteo de registros antes del respaldo
   const versionPg = ejecutarPsqlQuery('SHOW server_version;');
@@ -149,58 +139,67 @@ async function ejecutarRespaldoPostgreSQL() {
   log(`Versión del servidor PostgreSQL verificada: ${versionPg}`);
   log(`Registros confirmados en tabla 'reservaciones' antes del respaldo: ${totalReservaciones}`);
 
-  // 2. Ejecutar pg_dump en formato personalizado comprimido (-Fc)
-  const t0Dump = performance.now();
-  execFileSync(
-    pgDumpBin,
-    [
-      '-h',
-      dbConfig.host,
-      '-p',
-      dbConfig.port,
-      '-U',
-      dbConfig.user,
-      '-d',
-      dbConfig.database,
-      '-Fc',
-      '--no-owner',
-      '--no-privileges',
-      '-f',
-      tempDumpPath,
-    ],
-    { env: buildPgEnv() }
-  );
-  const tiempoDumpMs = (performance.now() - t0Dump).toFixed(2);
-  log(`Volcado consistente pg_dump (-Fc) generado en ${tiempoDumpMs} ms: ${path.basename(tempDumpPath)}`);
+  let tiempoDumpMs;
+  let objetosCatalogo;
+  let rawBuffer;
+  let payload;
 
-  // 3. Verificar catálogo interno del volcado con pg_restore --list
-  const catalogoDump = execFileSync(pgRestoreBin, ['--list', tempDumpPath], {
-    encoding: 'utf8',
-  });
-  const objetosCatalogo = catalogoDump
-    .split('\n')
-    .filter((l) => l.trim() && !l.trim().startsWith(';')).length;
-  log(`Verificación de estructura con pg_restore --list: OK (${objetosCatalogo} objetos en catálogo)`);
+  try {
+    // 2. Ejecutar pg_dump en formato personalizado comprimido (-Fc)
+    const t0Dump = performance.now();
+    execFileSync(
+      pgDumpBin,
+      [
+        '-h',
+        dbConfig.host,
+        '-p',
+        dbConfig.port,
+        '-U',
+        dbConfig.user,
+        '-d',
+        dbConfig.database,
+        '-Fc',
+        '--no-owner',
+        '--no-privileges',
+        '-f',
+        tempDumpPath,
+      ],
+      { env: buildPgEnv() }
+    );
+    tiempoDumpMs = (performance.now() - t0Dump).toFixed(2);
+    log(`Volcado consistente pg_dump (-Fc) generado en ${tiempoDumpMs} ms: ${path.basename(tempDumpPath)}`);
 
-  // 4. Cifrar el respaldo con AES-256-GCM
-  const rawBuffer = fs.readFileSync(tempDumpPath);
-  const salt = crypto.randomBytes(16);
-  const iv = crypto.randomBytes(12);
-  const key = crypto.scryptSync(passphrase, salt, 32);
+    // 3. Verificar catálogo interno del volcado con pg_restore --list
+    const catalogoDump = execFileSync(pgRestoreBin, ['--list', tempDumpPath], {
+      encoding: 'utf8',
+    });
+    objetosCatalogo = catalogoDump
+      .split('\n')
+      .filter((l) => l.trim() && !l.trim().startsWith(';')).length;
+    log(`Verificación de estructura con pg_restore --list: OK (${objetosCatalogo} objetos en catálogo)`);
 
-  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const encryptedContent = Buffer.concat([
-    cipher.update(rawBuffer),
-    cipher.final(),
-  ]);
-  const authTag = cipher.getAuthTag();
+    // 4. Cifrar el respaldo con AES-256-GCM
+    rawBuffer = fs.readFileSync(tempDumpPath);
+    const salt = crypto.randomBytes(16);
+    const iv = crypto.randomBytes(12);
+    const key = crypto.scryptSync(passphrase, salt, 32);
 
-  // Estructura del paquete cifrado: [SALT (16B)] + [IV (12B)] + [AUTH_TAG (16B)] + [CIPHERTEXT]
-  const payload = Buffer.concat([salt, iv, authTag, encryptedContent]);
-  fs.writeFileSync(encryptedBackupPath, payload);
+    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+    const encryptedContent = Buffer.concat([
+      cipher.update(rawBuffer),
+      cipher.final(),
+    ]);
+    const authTag = cipher.getAuthTag();
 
-  // Eliminar archivo temporal sin cifrar
-  fs.unlinkSync(tempDumpPath);
+    // Estructura del paquete cifrado: [SALT (16B)] + [IV (12B)] + [AUTH_TAG (16B)] + [CIPHERTEXT]
+    payload = Buffer.concat([salt, iv, authTag, encryptedContent]);
+    fs.writeFileSync(encryptedBackupPath, payload, { flag: 'wx' });
+  } finally {
+    // Garantizar eliminación del archivo temporal sin cifrar incluso ante fallos
+    if (fs.existsSync(tempDumpPath)) {
+      fs.unlinkSync(tempDumpPath);
+    }
+  }
 
   // 5. Calcular y verificar hashes SHA-256 en la carpeta configurada
   const sha256Original = crypto
@@ -223,7 +222,7 @@ async function ejecutarRespaldoPostgreSQL() {
       `CIPHER=AES-256-GCM (scrypt, salt=16B, iv=12B, authTag=16B)`,
       `TIMESTAMP=${timestamp}`,
     ].join('\n') + '\n',
-    'utf8'
+    { encoding: 'utf8', flag: 'wx' }
   );
 
   // Verificación de lectura desde la carpeta configurada
@@ -254,6 +253,13 @@ async function ejecutarRespaldoPostgreSQL() {
       {
         timestamp,
         modoEjecucion,
+        esEjecucionAuto: process.argv.includes('--auto'),
+        codigoSalida: 0,
+        entorno: 'LABORATORIO_LOCAL',
+        almacenamientoExternoIndependiente: false,
+        pendienteProduccion: true,
+        host: dbConfig.host,
+        port: dbConfig.port,
         pgVersion: versionPg,
         sourceDatabase: dbConfig.database,
         encryptedFileName: path.basename(encryptedBackupPath),

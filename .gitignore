@@ -23,3 +23,10 @@ pruebas/rendimiento/resultados_carga.json
 .env
 .env.*
 !.env.example
+
+# Archivos generados durante pruebas de respaldo y restauracion PostgreSQL
+/pruebas/respaldo_restauracion/respaldo_postgresql.log
+/pruebas/respaldo_restauracion/restauracion_postgresql.log
+/pruebas/respaldo_restauracion/ultimo_respaldo_pg.json
+/pruebas/respaldo_restauracion/resultado_restauracion_pg.json
+/pruebas/respaldo_restauracion/ultimo_resultado_tarea_pg.json

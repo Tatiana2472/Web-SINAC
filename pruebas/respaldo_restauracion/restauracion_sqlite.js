@@ -10,7 +10,13 @@ const __dirname = path.dirname(__filename);
 const metaPath = path.join(__dirname, 'ultimo_respaldo.json');
 const restoredDbPath = path.join(__dirname, '../../database/sinac_restaurada.sqlite');
 const logPath = path.join(__dirname, 'restauracion.log');
-const passphrase = process.env.BACKUP_PASSPHRASE || 'SINAC-Tenorio-Respaldo-2026-ClaveSegura!';
+// Clave de cifrado obtenida exclusivamente desde la variable de entorno
+const passphrase = process.env.BACKUP_PASSPHRASE;
+
+if (!passphrase || passphrase.trim() === '') {
+  console.error('[ERROR] La variable de entorno BACKUP_PASSPHRASE no está configurada o está vacía.');
+  process.exit(1);
+}
 
 function ejecutarRestauracion() {
   const logs = [];
