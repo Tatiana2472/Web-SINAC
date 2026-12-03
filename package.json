@@ -6,7 +6,9 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
-    "start": "node server/index.js"
+    "start": "node server/index.js",
+    "migration:dry-run": "node pruebas/migracion/sqlite_a_postgresql.js",
+    "migration:cloud-checklist": "node pruebas/migracion/validar_migracion_cloud.js"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

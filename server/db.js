@@ -6,7 +6,7 @@ const { Pool } = pg;
 function obtenerConfiguracion() {
   const databaseUrl = process.env.DATABASE_URL;
 
-  // Conexion PostgreSQL de Laravel Cloud
+  // Conexion PostgreSQL de Laravel Cloud o cualquier entorno remoto
   if (databaseUrl) {
     const url = new URL(databaseUrl);
 
@@ -14,29 +14,21 @@ function obtenerConfiguracion() {
       throw new Error('Protocolo PostgreSQL no valido');
     }
 
-    const hostnameLaravel = url.hostname;
+    const hostname = url.hostname;
+    const database = decodeURIComponent(url.pathname.slice(1));
 
-    // Dominio proporcionado por Laravel Cloud
-    const sufijoLaravel =
-      '.c-3.aws-us-east-1.pg.laravel.cloud';
-
-    // Dominio compatible con el certificado TLS observado
-    const sufijoNeon =
-      '.c-3.us-east-1.aws.neon.tech';
-
-    // Ajustar el hostname solamente para el endpoint identificado
-    const hostname = hostnameLaravel.endsWith(sufijoLaravel)
-      ? hostnameLaravel.slice(0, -sufijoLaravel.length) + sufijoNeon
-      : hostnameLaravel;
+    if (!hostname || !url.username || !url.password || !database) {
+      throw new Error('DATABASE_URL incompleta: se requieren usuario y contraseña');
+    }
 
     return {
       host: hostname,
       port: Number(url.port || 5432),
-      database: decodeURIComponent(url.pathname.slice(1)),
+      database,
       user: decodeURIComponent(url.username),
       password: decodeURIComponent(url.password),
 
-      // Conexion TLS con verificacion del certificado
+      // TLS obligatorio con verificacion del certificado y SNI del hostname real
       ssl: {
         rejectUnauthorized: true,
         servername: hostname,
@@ -45,12 +37,24 @@ function obtenerConfiguracion() {
   }
 
   // Conexion PostgreSQL local
+  const localSsl = String(process.env.PGSSLMODE || '').toLowerCase() === 'require';
+
+  const required = ['DB_HOST', 'DB_DATABASE', 'DB_USERNAME', 'DB_PASSWORD'];
+  const missing = required.filter((name) => !process.env[name]);
+  if (missing.length) throw new Error(`Faltan variables PostgreSQL: ${missing.join(', ')}`);
+
   return {
     host: process.env.DB_HOST || '127.0.0.1',
     port: Number(process.env.DB_PORT || 5432),
     database: process.env.DB_DATABASE,
     user: process.env.DB_USERNAME,
     password: process.env.DB_PASSWORD,
+    ...(localSsl ? {
+      ssl: {
+        rejectUnauthorized: true,
+        servername: process.env.DB_HOST || '127.0.0.1',
+      },
+    } : {}),
   };
 }
 
@@ -77,9 +81,7 @@ export async function verificarConexion() {
     // Diagnostico sin mostrar contrasenas ni DATABASE_URL
     console.error('[DB] Diagnostico de conexion:', {
       codigo: error.code || 'No disponible',
-      nombreEsperado: error.host || 'No disponible',
-      nombresCertificado:
-        error.cert?.subjectaltname || 'No disponible',
+      nombreHost: error.host || 'No disponible',
     });
 
     throw error;

@@ -18,6 +18,7 @@ export function Dashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isReservationsOpen, setIsReservationsOpen] = useState(false);
   const [reservations, setReservations] = useState<Reservacion[]>([]);
+  const [reservationError, setReservationError] = useState('');
   const { language, setLanguage } = useLanguage();
   const isEnglish = language === 'EN';
 
@@ -27,9 +28,15 @@ export function Dashboard() {
 
   useEffect(() => {
     if (isReservationsOpen) {
-      dbService.getReservations().then(setReservations);
+      setReservationError('');
+      dbService.getReservations().then(setReservations).catch(() => {
+        setReservations([]);
+        setReservationError(isEnglish
+          ? 'Administrative authorization is required to view reservations.'
+          : 'Se requiere autorización administrativa para consultar reservaciones.');
+      });
     }
-  }, [isReservationsOpen]);
+  }, [isReservationsOpen, isEnglish]);
 
   const mappedAreas = CONSERVATION_AREAS_DATA.map(area => ({
     ...area,
@@ -365,7 +372,12 @@ export function Dashboard() {
 
               {/* Modal Body */}
               <div className="p-6 overflow-y-auto flex-1 space-y-4 custom-scrollbar">
-                {reservations.length === 0 ? (
+                {reservationError ? (
+                  <div className="text-center py-12 text-amber-300">
+                    <Database className="w-12 h-12 mx-auto mb-3 opacity-60" />
+                    <p className="text-base font-medium">{reservationError}</p>
+                  </div>
+                ) : reservations.length === 0 ? (
                   <div className="text-center py-12 text-gray-400">
                     <Database className="w-12 h-12 mx-auto mb-3 opacity-40 text-[#00CED1]" />
                     <p className="text-base font-medium">

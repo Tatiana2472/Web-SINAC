@@ -232,9 +232,9 @@ async function main() {
     registrar('3. Validación de cantidad positiva: HTTP 400 comprobado.');
 
     const muestras = [
-      { parque_id: 'pn-volcan-tenorio', nombre_visitante: `Visitante Prueba 01 ${sufijo}`, email_visitante: `visitante01-${sufijo}@example.test`, telefono_visitante: '0000-0001', cantidad_visitantes: 2 },
-      { parque_id: 'pn-cano-negro', nombre_visitante: `Visitante Prueba 02 ${sufijo}`, email_visitante: `visitante02-${sufijo}@example.test`, telefono_visitante: '0000-0002', cantidad_visitantes: 3 },
-      { parque_id: 'pn-volcan-tenorio', nombre_visitante: `Visitante Prueba 03 ${sufijo}`, email_visitante: `visitante03-${sufijo}@example.test`, telefono_visitante: '0000-0003', cantidad_visitantes: 4 },
+      { parque_id: 'pn-volcan-tenorio', nombre_visitante: 'Visitante Prueba Uno', email_visitante: `visitante01-${sufijo}@example.test`, telefono_visitante: '0000-0001', cantidad_visitantes: 2 },
+      { parque_id: 'pn-cano-negro', nombre_visitante: 'Visitante Prueba Dos', email_visitante: `visitante02-${sufijo}@example.test`, telefono_visitante: '0000-0002', cantidad_visitantes: 3 },
+      { parque_id: 'pn-volcan-tenorio', nombre_visitante: 'Visitante Prueba Tres', email_visitante: `visitante03-${sufijo}@example.test`, telefono_visitante: '0000-0003', cantidad_visitantes: 4 },
     ];
 
     const codigosCreados = [];
