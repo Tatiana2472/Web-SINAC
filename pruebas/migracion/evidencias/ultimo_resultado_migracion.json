@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-12-03T22:43:59.565Z",
+  "mode": "EXECUTE_SOLICITADO",
+  "sourceDbPath": "C:\\Users\\tatia\\AppData\\Local\\Temp\\sinac_schema_valid_20261203.sqlite",
+  "sourceCount": 2,
+  "uniqueSourceCodes": 2,
+  "integrityCheck": "ok",
+  "sourceRowsChecksumSha256": "05a0c6c1bc67164a85361050aa9eba28b1b2263f3cb40a94cb73bf0ceb92e9f1",
+  "errors": [],
+  "targetCountBefore": 0,
+  "targetCountAfter": 2,
+  "migratedOrUpdated": 2,
+  "conflicts": []
+}

@@ -1,0 +1,60 @@
+{
+  "fechaEjecucion": "2026-12-03T20:09:58.554Z",
+  "runId": "lectura_20261203_1355",
+  "umbrales": {
+    "porcentajeErroresMaximo": 0,
+    "p95MaximoMs": 500
+  },
+  "scope": "laboratorio PostgreSQL",
+  "labId": "sinac_lab_rendimiento_codex",
+  "baseUrl": "http://127.0.0.1:3001",
+  "writeTestsAllowed": false,
+  "escenarios": [
+    {
+      "endpoint": "GET / (Pagina Principal)",
+      "totalSolicitudes": 15,
+      "exitosas": 15,
+      "fallidas": 0,
+      "porcentajeErrores": 0,
+      "rps": 149.73,
+      "promedioMs": 14.21,
+      "minMs": 4.22,
+      "p50Ms": 6.44,
+      "p95Ms": 72.32,
+      "p99Ms": 72.32,
+      "maxMs": 72.32,
+      "cumpleUmbralErrores": true,
+      "cumpleUmbralP95": true
+    },
+    {
+      "endpoint": "GET /api/reservations (Consulta PostgreSQL)",
+      "totalSolicitudes": 15,
+      "exitosas": 15,
+      "fallidas": 0,
+      "porcentajeErrores": 0,
+      "rps": 67.94,
+      "promedioMs": 25.22,
+      "minMs": 1.64,
+      "p50Ms": 6.34,
+      "p95Ms": 161.39,
+      "p99Ms": 161.39,
+      "maxMs": 161.39,
+      "cumpleUmbralErrores": true,
+      "cumpleUmbralP95": true
+    }
+  ],
+  "pruebaNegativa400": {
+    "status": 400,
+    "respuesta": {
+      "error": "Faltan campos requeridos (nombre, email, fecha_visita)"
+    },
+    "latenciaMs": 33.72,
+    "aprobada": true
+  },
+  "recursosSistema": {
+    "cpuModelo": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "nucleos": 12,
+    "memoriaRssMB": 56.07,
+    "memoriaHeapUsedMB": 9.37
+  }
+}

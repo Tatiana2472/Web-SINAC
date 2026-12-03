@@ -1,0 +1,15 @@
+{
+  "schema": "SINAC_SQLITE_PROVENANCE_V1",
+  "generatedAt": "2026-12-03T20:56:03.209Z",
+  "cutoverDate": "2026-12-03T20:00:00Z",
+  "responsible": "codex-laboratorio",
+  "sourcePath": "C:\\Users\\tatia\\AppData\\Local\\Temp\\sinac_schema_valid_20261203.sqlite",
+  "sourceSha256": "5afdbdae3e26de114a652194ae122dc93cda9245357f913df78f893e1dd07f21",
+  "sourceSizeBytes": 8192,
+  "sqliteIntegrity": "ok",
+  "reservationCount": 2,
+  "uniqueReservationCodes": 2,
+  "maxReservationId": 2,
+  "productionExecution": false,
+  "note": "Manifiesto técnico de procedencia; no contiene filas ni secretos."
+}

@@ -1,0 +1,48 @@
+{
+  "evidencia": "EV07",
+  "titulo": "Preparacion y verificacion de respaldo externo PostgreSQL",
+  "fechaEjecucion": "2026-12-03",
+  "zonaHoraria": "America/Mexico_City",
+  "estadoFinal": "PENDIENTE",
+  "motivoEstado": "La carpeta local sincronizada no contiene una copia anterior ni existe acceso remoto autorizado para descargar nuevamente el archivo desde Google Drive.",
+  "respaldoOrigen": {
+    "directorio": "C:\\Users\\tatia\\Respaldos_Laboratorio_SINAC_PG",
+    "archivoCifrado": "pg_sinac_2026-12-03T19-28-20-519Z.dump.enc",
+    "archivoSha256": "pg_sinac_2026-12-03T19-28-20-519Z.sha256",
+    "tamanoBytes": 3698,
+    "archivoExiste": true,
+    "manifiestoExiste": true,
+    "sha256Declarado": "5558d44dd6df95f42fbfb4d236b483f1b98c6f5b5341c98dd0a2fc16da1f9ed9",
+    "sha256Calculado": "5558d44dd6df95f42fbfb4d236b483f1b98c6f5b5341c98dd0a2fc16da1f9ed9",
+    "sha256Coincide": true
+  },
+  "carpetaExternaLocal": {
+    "directorio": "C:\\Users\\tatia\\Downloads\\Respaldos_Externos_WebSINAC\\PostgreSQL",
+    "copiaAnteriorEncontrada": false,
+    "contenidoObservado": [
+      "prueba_sincronizacion.txt"
+    ],
+    "nota": "No se encontró una copia anterior del respaldo cifrado ni de su manifiesto."
+  },
+  "copiaPreparada": {
+    "directorio": "C:\\Users\\tatia\\Downloads\\Respaldos_Externos_WebSINAC\\PostgreSQL\\Preparado_2026-12-03_Respaldo_PG",
+    "archivos": [
+      "pg_sinac_2026-12-03T19-28-20-519Z.dump.enc",
+      "pg_sinac_2026-12-03T19-28-20-519Z.sha256"
+    ],
+    "archivosCopiados": 2,
+    "sobrescrituraRealizada": false,
+    "sha256Copia": "5558d44dd6df95f42fbfb4d236b483f1b98c6f5b5341c98dd0a2fc16da1f9ed9",
+    "sha256CopiaCoincideConOrigen": true,
+    "sha256CopiaCoincideConManifiesto": true
+  },
+  "verificacionGoogleDrive": {
+    "subidaRemotaConfirmada": false,
+    "descargaPosteriorConfirmada": false,
+    "estado": "PENDIENTE",
+    "accionRequerida": "Confirmar la sincronizacion en Google Drive y descargar nuevamente ambos archivos para comparar SHA-256."
+  },
+  "datosDescifrados": false,
+  "secretosImpresos": false,
+  "produccionModificada": false
+}

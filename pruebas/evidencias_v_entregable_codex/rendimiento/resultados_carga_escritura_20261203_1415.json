@@ -1,0 +1,76 @@
+{
+  "fechaEjecucion": "2026-12-03T20:12:47.599Z",
+  "runId": "escritura_20261203_1415",
+  "umbrales": {
+    "porcentajeErroresMaximo": 0,
+    "p95MaximoMs": 500
+  },
+  "scope": "laboratorio PostgreSQL",
+  "labId": "sinac_lab_carga_escritura_codex",
+  "baseUrl": "http://127.0.0.1:3002",
+  "writeTestsAllowed": true,
+  "escenarios": [
+    {
+      "endpoint": "GET / (Pagina Principal)",
+      "totalSolicitudes": 15,
+      "exitosas": 15,
+      "fallidas": 0,
+      "porcentajeErrores": 0,
+      "rps": 184.78,
+      "promedioMs": 12.28,
+      "minMs": 4.66,
+      "p50Ms": 6.99,
+      "p95Ms": 49.11,
+      "p99Ms": 49.11,
+      "maxMs": 49.11,
+      "cumpleUmbralErrores": true,
+      "cumpleUmbralP95": true
+    },
+    {
+      "endpoint": "GET /api/reservations (Consulta PostgreSQL)",
+      "totalSolicitudes": 15,
+      "exitosas": 15,
+      "fallidas": 0,
+      "porcentajeErrores": 0,
+      "rps": 572.58,
+      "promedioMs": 4.86,
+      "minMs": 3.05,
+      "p50Ms": 4.14,
+      "p95Ms": 8.89,
+      "p99Ms": 8.89,
+      "maxMs": 8.89,
+      "cumpleUmbralErrores": true,
+      "cumpleUmbralP95": true
+    },
+    {
+      "endpoint": "POST /api/reservations (Escritura PostgreSQL laboratorio)",
+      "totalSolicitudes": 15,
+      "exitosas": 15,
+      "fallidas": 0,
+      "porcentajeErrores": 0,
+      "rps": 127.66,
+      "promedioMs": 22.97,
+      "minMs": 3.33,
+      "p50Ms": 5.34,
+      "p95Ms": 96.06,
+      "p99Ms": 96.06,
+      "maxMs": 96.06,
+      "cumpleUmbralErrores": true,
+      "cumpleUmbralP95": true
+    }
+  ],
+  "pruebaNegativa400": {
+    "status": 400,
+    "respuesta": {
+      "error": "Faltan campos requeridos (nombre, email, fecha_visita)"
+    },
+    "latenciaMs": 10.54,
+    "aprobada": true
+  },
+  "recursosSistema": {
+    "cpuModelo": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "nucleos": 12,
+    "memoriaRssMB": 57.09,
+    "memoriaHeapUsedMB": 9.92
+  }
+}

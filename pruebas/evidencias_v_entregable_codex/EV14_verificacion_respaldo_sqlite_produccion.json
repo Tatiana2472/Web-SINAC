@@ -1,0 +1,18 @@
+{
+  "evidencia": "EV14",
+  "fecha": "2026-12-03",
+  "archivoCifrado": "sinac-respaldo-2026-12-03.sqlite.gz.enc",
+  "ruta": "C:\\Users\\tatia\\Respaldos_SINAC_Produccion\\sinac-respaldo-2026-12-03.sqlite.gz.enc",
+  "sha256Esperado": "BC5BC85E11E4CEC2019421B5E63A2E52A26100D9768E9170CB6040AC0A11F4D6",
+  "sha256Calculado": "BC5BC85E11E4CEC2019421B5E63A2E52A26100D9768E9170CB6040AC0A11F4D6",
+  "hashCifrado": "CONFIRMADO",
+  "formatoDeclarado": "AES-256-CBC + PBKDF2 200000 + gzip",
+  "restauracionAislada": "PENDIENTE_CONTRASENA_INTERACTIVA",
+  "integridadGzip": "PENDIENTE_DESCIFRADO",
+  "integridadSQLite": "PENDIENTE_DESCIFRADO",
+  "tablasYConteos": "PENDIENTE_DESCIFRADO",
+  "datosMostrados": false,
+  "produccionModificada": false,
+  "scriptSeguroPreparado": "pruebas/respaldo_restauracion/restaurar_verificar_openssl_interactivo.ps1",
+  "observacion": "El restaurador anterior usa AES-256-GCM/scrypt y no es compatible con este respaldo CBC/PBKDF2; no se ejecutó."
+}
