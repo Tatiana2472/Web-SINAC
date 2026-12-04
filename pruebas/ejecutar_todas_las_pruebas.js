@@ -129,8 +129,9 @@ function validarConfiguracionLaboratorio() {
     throw new Error('Host no autorizado: las pruebas solo pueden usar PostgreSQL local en 127.0.0.1 o localhost.');
   }
 
-  if (!/^sinac_lab_test_[a-z0-9_]+$/.test(process.env.DB_DATABASE)) {
-    throw new Error('Base no autorizada: el destino debe seguir el patrón sinac_lab_test_* y no puede ser producción o staging.');
+  const baseAuditoriaAutorizada = process.env.DB_DATABASE === 'web_sinac_audit_lab_20261203';
+  if (!/^sinac_lab_test_[a-z0-9_]+$/.test(process.env.DB_DATABASE) && !baseAuditoriaAutorizada) {
+    throw new Error('Base no autorizada: use sinac_lab_test_* o la base auditada web_sinac_audit_lab_20261203.');
   }
 
   if (/produccion|production|staging|sinac_main|sinac_prd/i.test(process.env.DB_DATABASE)) {
@@ -230,6 +231,32 @@ async function main() {
     validarRespuesta('POST /api/reservations con cantidad inválida', cantidadInvalida, 400);
     await leerJson(cantidadInvalida);
     registrar('3. Validación de cantidad positiva: HTTP 400 comprobado.');
+
+    const casosInvalidos = [
+      {
+        nombre: 'correo invalido',
+        body: { nombre_visitante: 'Visitante Prueba Correo', email_visitante: 'correo-invalido', fecha_visita: fechaBase },
+      },
+      {
+        nombre: 'fecha invalida',
+        body: { nombre_visitante: 'Visitante Prueba Fecha', email_visitante: 'fecha@example.test', fecha_visita: '2026-99-99' },
+      },
+      {
+        nombre: 'telefono invalido',
+        body: { nombre_visitante: 'Visitante Prueba Telefono', email_visitante: 'telefono@example.test', telefono_visitante: 'telefono-no-valido', fecha_visita: fechaBase },
+      },
+    ];
+
+    for (const [indiceCaso, caso] of casosInvalidos.entries()) {
+      const respuesta = await fetch(`${urlBase}/api/reservations`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(caso.body),
+      });
+      validarRespuesta(`POST /api/reservations con ${caso.nombre}`, respuesta, 400);
+      await leerJson(respuesta);
+      registrar(`3.${indiceCaso + 1} Validacion de ${caso.nombre}: HTTP 400 comprobado.`);
+    }
 
     const muestras = [
       { parque_id: 'pn-volcan-tenorio', nombre_visitante: 'Visitante Prueba Uno', email_visitante: `visitante01-${sufijo}@example.test`, telefono_visitante: '0000-0001', cantidad_visitantes: 2 },
