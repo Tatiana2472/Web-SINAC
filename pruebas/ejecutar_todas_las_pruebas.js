@@ -30,21 +30,35 @@ async function comprobarPuertoLibre(host, port) {
 
 async function esperarServidor(url, { timeoutMs = 15000, intervaloMs = 300 } = {}) {
   const deadline = Date.now() + timeoutMs;
-  let ultimoError;
+  let ultimoError = 'Sin respuesta';
 
   while (Date.now() < deadline) {
     try {
-      await fetch(url, { signal: AbortSignal.timeout(1000) });
-      return;
+      const respuesta = await fetch(url, {
+        signal: AbortSignal.timeout(1000),
+      });
+
+      if (respuesta.status === 200) {
+        const cuerpo = await respuesta.json();
+
+        if (cuerpo?.status === 'ok' && cuerpo?.database === 'ok') {
+          return;
+        }
+
+        ultimoError = 'El endpoint todavía no confirma PostgreSQL disponible';
+      } else {
+        ultimoError = `HTTP ${respuesta.status}`;
+      }
     } catch (error) {
-      ultimoError = error;
-      await wait(intervaloMs);
+      ultimoError = error.message;
     }
+
+    await wait(intervaloMs);
   }
 
   throw new Error(
-    `El servidor no respondió en ${timeoutMs} ms en ${url}. ` +
-    `Último error: ${ultimoError?.message || 'desconocido'}`
+    `El servidor no estuvo listo en ${timeoutMs} ms. ` +
+    `Último resultado: ${ultimoError}`
   );
 }
 
@@ -199,8 +213,16 @@ async function main() {
     registrar('Nota: el reinicio siguiente es solo un reinicio local del proceso; no representa un redeploy de Laravel Cloud.');
 
     servidor = iniciarServidor();
-    await esperarServidor(`${urlBase}/api/reservations`, { timeoutMs: 15000 });
+    await esperarServidor(`${urlBase}/health`, { timeoutMs: 15000 });
     registrar('Servidor local disponible.');
+
+    const health = await fetch(`${urlBase}/health`);
+    validarRespuesta('GET /health', health, 200);
+    const cuerpoHealth = await leerJson(health);
+    if (cuerpoHealth?.status !== 'ok' || cuerpoHealth?.database !== 'ok') {
+      throw new Error('GET /health no confirmó estado ok de la base de laboratorio.');
+    }
+    registrar('0. Health check: HTTP 200 y conexión PostgreSQL comprobados sin exponer configuración.');
 
     const sinToken = await fetch(`${urlBase}/api/reservations`);
     validarRespuesta('GET /api/reservations sin token', sinToken, 401);
@@ -305,7 +327,7 @@ async function main() {
     await detenerServidor(servidor);
     servidor = iniciarServidor();
 
-    await esperarServidor(`${urlBase}/api/reservations`, { timeoutMs: 15000 });
+    await esperarServidor(`${urlBase}/health`, { timeoutMs: 15000 });
 
     const despues = await fetch(`${urlBase}/api/reservations`, { headers: authHeaders });
     validarRespuesta('GET /api/reservations después del reinicio local', despues, 200);
@@ -334,6 +356,7 @@ async function main() {
           host: process.env.DB_HOST,
           port: Number(process.env.DB_PORT),
           autenticacionSinToken: { statusEsperado: 401, statusComprobado: sinToken.status },
+          health: { statusEsperado: 200, statusComprobado: health.status, database: cuerpoHealth.database },
           validacionCampos: { statusEsperado: 400, statusComprobado: camposFaltantes.status },
           validacionCantidad: { statusEsperado: 400, statusComprobado: cantidadInvalida.status },
           reservasCreadas: codigosCreados.map((codigo) => ({ codigo_reserva: codigo })),
