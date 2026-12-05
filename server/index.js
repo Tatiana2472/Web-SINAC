@@ -12,6 +12,7 @@ const app = express();
 const PORT = Number(process.env.PORT || 3001);
 const RESERVATION_RATE = 800;
 const MAX_VISITORS = 100;
+let baseDatosLista = false;
 
 // ==========================================
 // 1. CONFIGURACION DE SEGURIDAD
@@ -32,7 +33,56 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(cors());
+const NODE_ENV = String(process.env.NODE_ENV || '').toLowerCase();
+const CORS_ALLOWED_ORIGINS = (process.env.CORS_ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+if (NODE_ENV === 'production' && CORS_ALLOWED_ORIGINS.length === 0) {
+  throw new Error('CORS_ALLOWED_ORIGINS debe configurarse en producción');
+}
+
+if (CORS_ALLOWED_ORIGINS.some((origin) => origin === '*')) {
+  throw new Error('CORS_ALLOWED_ORIGINS no admite comodines');
+}
+
+for (const origin of CORS_ALLOWED_ORIGINS) {
+  try {
+    const parsed = new URL(origin);
+    const esHttp = ['http:', 'https:'].includes(parsed.protocol);
+    const noCredenciales = !parsed.username && !parsed.password;
+    const sinRuta = parsed.pathname === '/';
+    const sinConsulta = !parsed.search;
+    const sinFragmento = !parsed.hash;
+    const origenExacto = parsed.origin === origin;
+    if (!esHttp || !noCredenciales || !sinRuta || !sinConsulta || !sinFragmento || !origenExacto) {
+      throw new Error('origen CORS inválido');
+    }
+  } catch {
+    throw new Error(`CORS_ALLOWED_ORIGINS contiene un origen inválido: ${origin}`);
+  }
+}
+
+const allowedOrigins = new Set(CORS_ALLOWED_ORIGINS);
+if (NODE_ENV !== 'production') {
+  allowedOrigins.add('http://localhost:3001');
+  allowedOrigins.add('http://127.0.0.1:3001');
+  allowedOrigins.add('http://localhost:5173');
+  allowedOrigins.add('http://127.0.0.1:5173');
+}
+
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.has(origin)) {
+      callback(null, !origin ? false : { origin: true });
+      return;
+    }
+    callback(null, false);
+  },
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Authorization', 'Content-Type'],
+}));
 app.use(express.json({ limit: '100kb' }));
 
 // ==========================================
@@ -75,6 +125,32 @@ async function inicializarBaseDatos() {
 
   console.log('[DB] Tabla reservaciones verificada.');
 }
+
+// Diagnóstico mínimo para monitoreo externo; no expone nombres de base, host ni secretos.
+app.get('/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    if (!baseDatosLista) {
+      return res.status(503).json({ status: 'starting', service: 'web-sinac', database: 'initializing' });
+    }
+    return res.status(200).json({ status: 'ok', service: 'web-sinac', database: 'ok' });
+  } catch (error) {
+    console.error('[HEALTH] PostgreSQL no disponible:', error.code || 'DB_ERROR');
+    return res.status(503).json({ status: 'degraded', service: 'web-sinac', database: 'unavailable' });
+  }
+});
+
+// API protegida por la comprobación de disponibilidad ubicada antes de las rutas
+
+app.use('/api', (req, res, next) => {
+  if (!baseDatosLista) {
+    return res.status(503).json({
+      status: 'unavailable',
+      error: 'El servicio de base de datos todavía no está disponible',
+    });
+  }
+  next();
+});
 
 // Codigo unico que no depende del reinicio del servidor
 function generarCodigoReserva() {
@@ -287,36 +363,25 @@ app.use((req, res, next) => {
 // ==========================================
 
 async function iniciarServidor() {
+  if (!process.env.ADMIN_TOKEN || process.env.ADMIN_TOKEN.trim() === '') {
+    throw new Error('ADMIN_TOKEN no está configurado');
+  }
+
+  app.listen(PORT, () => {
+    console.log(`Servidor SINAC escuchando en el puerto ${PORT}`);
+  });
+
   try {
-    if (!process.env.ADMIN_TOKEN || process.env.ADMIN_TOKEN.trim() === '') {
-      throw new Error('ADMIN_TOKEN no está configurado');
-    }
-
-    // Verificar conexion con PostgreSQL
     await verificarConexion();
-
-    // Crear o verificar la tabla
     await inicializarBaseDatos();
-
-    // Iniciar Express solo si la base esta disponible
-    app.listen(PORT, () => {
-      console.log(
-        `Servidor SINAC escuchando en el puerto ${PORT}`
-      );
-
-      console.log(
-        '[DB] PostgreSQL configurado correctamente.'
-      );
-    });
-
+    baseDatosLista = true;
+    console.log('[DB] PostgreSQL disponible y esquema inicializado.');
   } catch (error) {
+    baseDatosLista = false;
     console.error(
-      '[ERROR] No se pudo iniciar el servidor:',
-      error.code || error.message
+      '[DB] PostgreSQL no disponible o inicialización incompleta:',
+      error.code || 'DB_ERROR'
     );
-
-    await pool.end();
-    process.exitCode = 1;
   }
 }
 
