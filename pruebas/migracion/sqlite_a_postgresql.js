@@ -15,6 +15,31 @@ if (!sourceArg) throw new Error('Debe indicar --source=RUTA_EXPLICITA; no se sel
 const sourceDbPath = path.resolve(sourceArg.slice('--source='.length));
 const repoDatabaseDir = path.resolve(rootDir, 'database') + path.sep;
 
+function getArg(name) {
+  const item = process.argv.find((value) => value.startsWith(`--${name}=`));
+  return item ? item.slice(name.length + 3) : '';
+}
+
+const sourceSha256Arg = getArg('source-sha256').trim().toLowerCase();
+const provenanceManifestPath = getArg('provenance-manifest')
+  ? path.resolve(getArg('provenance-manifest'))
+  : '';
+const responsible = getArg('responsible').trim();
+const cutoverDate = getArg('cutover-date').trim();
+const confirmTargetHost = getArg('confirm-target-host').trim().toLowerCase();
+const confirmTargetPort = getArg('confirm-target-port').trim();
+const confirmTargetDatabase = getArg('confirm-target').trim();
+
+if (!/^[0-9a-f]{64}$/.test(sourceSha256Arg)) {
+  throw new Error('Debe indicar --source-sha256=SHA256_DEL_ARCHIVO_SQLITE_COMPLETO.');
+}
+if (ejecutar && (!provenanceManifestPath || !responsible || !cutoverDate)) {
+  throw new Error('La ejecución real requiere --provenance-manifest, --responsible y --cutover-date.');
+}
+if (ejecutar && provenanceManifestPath && fs.existsSync(provenanceManifestPath)) {
+  throw new Error(`El manifiesto de procedencia ya existe y no se sobrescribirá: ${provenanceManifestPath}`);
+}
+
 function configPostgres() {
   if (process.env.DATABASE_URL) {
     const url = new URL(process.env.DATABASE_URL);
@@ -68,23 +93,31 @@ function validarFilas(db) {
   `).all();
 
   const seen = new Set();
+  const seenIds = new Set();
   const errores = [];
   for (const row of rows) {
     const problemas = [];
+    const id = Number(row.id);
+    if (!Number.isSafeInteger(id) || id < 1 || seenIds.has(id)) problemas.push('id inválido o duplicado');
+    else seenIds.add(id);
     if (!row.codigo_reserva || String(row.codigo_reserva).trim() === '') problemas.push('codigo_reserva vacío');
     else if (seen.has(row.codigo_reserva)) problemas.push('codigo_reserva duplicado');
     else seen.add(row.codigo_reserva);
     if (!row.nombre_visitante || String(row.nombre_visitante).trim() === '') problemas.push('nombre vacío');
     if (!row.email_visitante || String(row.email_visitante).trim() === '') problemas.push('email vacío');
     if (!row.fecha_visita || String(row.fecha_visita).trim() === '') problemas.push('fecha vacía');
+    else if (!/^\d{4}-\d{2}-\d{2}$/.test(String(row.fecha_visita)) || Number.isNaN(new Date(`${row.fecha_visita}T00:00:00Z`).getTime()) || new Date(`${row.fecha_visita}T00:00:00Z`).toISOString().slice(0, 10) !== row.fecha_visita) problemas.push('fecha inválida');
+    if (row.email_visitante && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(row.email_visitante).trim())) problemas.push('email inválido');
+    if (row.telefono_visitante && !/^[\d+()\s-]+$/.test(String(row.telefono_visitante).trim())) problemas.push('teléfono inválido');
     if (!Number.isSafeInteger(Number(row.cantidad_visitantes)) || Number(row.cantidad_visitantes) < 1 || Number(row.cantidad_visitantes) > 100) problemas.push('cantidad inválida: debe estar entre 1 y 100');
     const monto = Number(row.monto_total);
-    if (row.monto_total === null || row.monto_total === undefined || !Number.isFinite(monto) || monto < 0) problemas.push('monto inválido: debe ser numérico y no negativo');
+    if (row.monto_total === null || row.monto_total === undefined || !Number.isFinite(monto) || monto < 0 || monto > 9999999999.99 || Math.abs(monto - Math.round(monto * 100) / 100) > 1e-8) problemas.push('monto inválido: debe ser numérico, no negativo y compatible con NUMERIC(12,2)');
+    if (!row.estado || String(row.estado).trim() === '') problemas.push('estado vacío');
     if (row.created_at === null || row.created_at === undefined || Number.isNaN(new Date(row.created_at).getTime())) problemas.push('created_at inválido');
     if (problemas.length) errores.push({ id: row.id, codigo_reserva: row.codigo_reserva, problemas });
   }
 
-  return { integridad, rows, errores, uniqueCodes: seen.size };
+  return { integridad, rows, errores, uniqueCodes: seen.size, uniqueIds: seenIds.size };
 }
 
 function valoresComparables(row) {
@@ -95,7 +128,94 @@ function valoresComparables(row) {
 }
 
 function sonIguales(origen, destino) {
-  return JSON.stringify(valoresComparables(origen)) === JSON.stringify(valoresComparables(destino));
+  return Number(origen.id) === Number(destino.id) &&
+    JSON.stringify(valoresComparables(origen)) === JSON.stringify(valoresComparables(destino));
+}
+
+const expectedColumns = {
+  id: { data_type: 'bigint', is_nullable: 'NO' },
+  codigo_reserva: { data_type: 'text', is_nullable: 'NO' },
+  parque_id: { data_type: 'text', is_nullable: 'YES' },
+  nombre_visitante: { data_type: 'text', is_nullable: 'NO' },
+  email_visitante: { data_type: 'text', is_nullable: 'NO' },
+  telefono_visitante: { data_type: 'text', is_nullable: 'YES' },
+  cantidad_visitantes: { data_type: 'integer', is_nullable: 'NO' },
+  fecha_visita: { data_type: 'text', is_nullable: 'NO' },
+  monto_total: { data_type: 'numeric', is_nullable: 'NO' },
+  estado: { data_type: 'text', is_nullable: 'NO' },
+  created_at: { data_type: 'timestamp with time zone', is_nullable: 'NO' },
+};
+
+async function validarEsquemaDestino(client) {
+  const result = await client.query(`
+    SELECT column_name, data_type, is_nullable, is_identity
+    FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'reservaciones'
+    ORDER BY ordinal_position
+  `);
+  const actual = new Map(result.rows.map((row) => [row.column_name, row]));
+  const mismatches = [];
+  for (const [name, expected] of Object.entries(expectedColumns)) {
+    const column = actual.get(name);
+    if (!column || column.data_type !== expected.data_type || column.is_nullable !== expected.is_nullable) {
+      mismatches.push(name);
+    }
+  }
+  if (mismatches.length || actual.size !== Object.keys(expectedColumns).length) {
+    throw new Error(`Esquema PostgreSQL incompatible en reservaciones: ${mismatches.join(', ') || 'columnas adicionales o faltantes'}`);
+  }
+
+  const idColumn = actual.get('id');
+  if (!idColumn || idColumn.is_identity !== 'YES') {
+    throw new Error('Esquema PostgreSQL incompatible: id debe ser GENERATED ... AS IDENTITY');
+  }
+
+  const sequence = await client.query("SELECT pg_get_serial_sequence('reservaciones', 'id') AS sequence_name");
+  if (!sequence.rows[0]?.sequence_name) {
+    throw new Error('Esquema PostgreSQL incompatible: reservaciones.id no tiene secuencia asociada');
+  }
+
+  const constraints = await client.query(`
+    SELECT conname, contype
+    FROM pg_constraint c
+    JOIN pg_class t ON t.oid = c.conrelid
+    JOIN pg_namespace n ON n.oid = t.relnamespace
+    WHERE n.nspname = 'public' AND t.relname = 'reservaciones'
+      AND (c.conname = ANY($1::text[]) OR c.contype = 'u')
+  `, [[
+    'reservaciones_pkey',
+    'reservaciones_codigo_no_vacio_check',
+    'reservaciones_nombre_no_vacio_check',
+    'reservaciones_email_no_vacio_check',
+    'reservaciones_fecha_no_vacia_check',
+    'reservaciones_cantidad_check',
+    'reservaciones_monto_check',
+    'reservaciones_estado_no_vacio_check',
+  ]]);
+  if (constraints.rowCount < 9 || !constraints.rows.some((row) => row.contype === 'u')) {
+    throw new Error('Esquema PostgreSQL incompatible: faltan restricciones obligatorias de reservaciones.');
+  }
+}
+
+async function compararDestinoConOrigen(client, rows) {
+  const result = await client.query(`
+    SELECT id, codigo_reserva, parque_id, nombre_visitante, email_visitante,
+           telefono_visitante, cantidad_visitantes, fecha_visita, monto_total, estado, created_at
+    FROM reservaciones ORDER BY id ASC
+  `);
+  const targetCodes = new Set(result.rows.map((row) => row.codigo_reserva));
+  const sourceCodes = new Set(rows.map((row) => row.codigo_reserva));
+  const missing = [...sourceCodes].filter((code) => !targetCodes.has(code));
+  const extra = [...targetCodes].filter((code) => !sourceCodes.has(code));
+  const targetById = new Map(result.rows.map((row) => [Number(row.id), row]));
+  const idMismatches = rows.filter((row) => {
+    const target = targetById.get(Number(row.id));
+    return target && !sonIguales(row, target);
+  });
+  if (missing.length || extra.length || idMismatches.length) {
+    throw new Error(`Verificación final falló: códigos faltantes=${missing.length}, códigos extra=${extra.length}, IDs/contenido incompatibles=${idMismatches.length}`);
+  }
+  return { targetCount: result.rowCount, targetUniqueCodes: targetCodes.size, extraCodes: extra.length };
 }
 
 async function main() {
@@ -116,6 +236,12 @@ async function main() {
     throw new Error(`Validación SQLite falló con ${validacion.errores.length} registro(s) inválido(s); no se realizará ninguna escritura`);
   }
 
+  const sourceFile = fs.readFileSync(sourceDbPath);
+  const sourceSha256 = crypto.createHash('sha256').update(sourceFile).digest('hex');
+  if (sourceSha256 !== sourceSha256Arg) {
+    throw new Error(`SHA-256 SQLite no coincide: esperado ${sourceSha256Arg}, calculado ${sourceSha256}`);
+  }
+
   const total = validacion.rows.length;
   const hash = crypto.createHash('sha256');
   for (const row of validacion.rows) hash.update(JSON.stringify(row));
@@ -124,6 +250,8 @@ async function main() {
     timestamp: new Date().toISOString(),
     mode: ejecutar ? 'EXECUTE_SOLICITADO' : 'DRY_RUN',
     sourceDbPath,
+    sourceSha256,
+    sourceSizeBytes: sourceFile.length,
     sourceCount: total,
     uniqueSourceCodes: validacion.uniqueCodes,
     integrityCheck: validacion.integridad,
@@ -141,18 +269,24 @@ async function main() {
   try {
     const connection = await pool.query('SELECT current_database() AS database_name, inet_server_addr() AS server_addr');
     const databaseName = connection.rows[0].database_name;
+    const targetHost = pgConfig.host.toLowerCase();
+    const targetPort = String(pgConfig.port);
 
     let confirmSource = '';
     if (ejecutar) {
-      const confirmArg = process.argv.find((arg) => arg.startsWith('--confirm-target='));
-      const confirmTarget = confirmArg ? confirmArg.slice('--confirm-target='.length) : '';
       const confirmSourceArg = process.argv.find((arg) => arg.startsWith('--confirm-source='));
       confirmSource = confirmSourceArg ? path.resolve(confirmSourceArg.slice('--confirm-source='.length)) : '';
       if (process.env.SINAC_MIGRATION_AUTHORIZED !== '1') {
         throw new Error('Ejecución bloqueada: configure SINAC_MIGRATION_AUTHORIZED=1 explícitamente');
       }
-      if (!confirmTarget || confirmTarget !== databaseName) {
+      if (!confirmTargetDatabase || confirmTargetDatabase !== databaseName) {
         throw new Error(`Ejecución bloqueada: confirme exactamente --confirm-target=${databaseName}`);
+      }
+      if (!confirmTargetHost || confirmTargetHost !== targetHost) {
+        throw new Error(`Ejecución bloqueada: confirme exactamente --confirm-target-host=${targetHost}`);
+      }
+      if (!confirmTargetPort || confirmTargetPort !== targetPort) {
+        throw new Error(`Ejecución bloqueada: confirme exactamente --confirm-target-port=${targetPort}`);
       }
     }
 
@@ -200,6 +334,17 @@ async function main() {
     }
 
     const tableExistsAfter = await pool.query("SELECT to_regclass('public.reservaciones') IS NOT NULL AS exists");
+    if (ejecutar && !tableExistsAfter.rows[0].exists) {
+      throw new Error('No se pudo verificar la tabla reservaciones después de preparar el destino.');
+    }
+    if (tableExistsAfter.rows[0].exists) {
+      const schemaClient = await pool.connect();
+      try {
+        await validarEsquemaDestino(schemaClient);
+      } finally {
+        schemaClient.release();
+      }
+    }
     if (!ejecutar && tableExistsAfter.rows[0].exists) {
       const before = await pool.query('SELECT COUNT(*)::int AS count FROM reservaciones');
       report.targetCountBefore = before.rows[0].count;
@@ -232,32 +377,29 @@ async function main() {
           const existing = await client.query('SELECT id FROM reservaciones WHERE codigo_reserva=$1', [row.codigo_reserva]);
           if (existing.rowCount === 0) {
             const idCollision = await client.query('SELECT 1 FROM reservaciones WHERE id=$1', [row.id]);
-            const idValue = idCollision.rowCount === 0 ? row.id : null;
-            if (idValue === null) {
-              await client.query(`
-                INSERT INTO reservaciones (codigo_reserva, parque_id, nombre_visitante, email_visitante,
-                  telefono_visitante, cantidad_visitantes, fecha_visita, monto_total, estado, created_at)
-                VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
-              `, [row.codigo_reserva, row.parque_id, row.nombre_visitante, row.email_visitante,
-                row.telefono_visitante, row.cantidad_visitantes, row.fecha_visita,
-                row.monto_total, row.estado || 'Pendiente', row.created_at]);
-            } else {
-              await client.query(`
-                INSERT INTO reservaciones (id,codigo_reserva,parque_id,nombre_visitante,email_visitante,
-                  telefono_visitante,cantidad_visitantes,fecha_visita,monto_total,estado,created_at)
-                VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
-              `, [row.id, row.codigo_reserva, row.parque_id, row.nombre_visitante, row.email_visitante,
-                row.telefono_visitante, row.cantidad_visitantes, row.fecha_visita,
-                row.monto_total, row.estado || 'Pendiente', row.created_at]);
+            if (idCollision.rowCount !== 0) {
+              throw new Error(`Conflicto de id; no se puede conservar el identificador de origen: ${row.id}`);
             }
+            await client.query(`
+              INSERT INTO reservaciones (id,codigo_reserva,parque_id,nombre_visitante,email_visitante,
+                telefono_visitante,cantidad_visitantes,fecha_visita,monto_total,estado,created_at)
+              VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+            `, [row.id, row.codigo_reserva, row.parque_id, row.nombre_visitante, row.email_visitante,
+              row.telefono_visitante, row.cantidad_visitantes, row.fecha_visita,
+              row.monto_total, row.estado, row.created_at]);
             migrated += 1;
           }
         }
+        const duplicateTarget = await client.query('SELECT COUNT(*)::int AS count FROM (SELECT codigo_reserva FROM reservaciones GROUP BY codigo_reserva HAVING COUNT(*)>1) d');
+        if (duplicateTarget.rows[0].count !== 0) {
+          throw new Error('PostgreSQL contiene códigos duplicados antes del COMMIT');
+        }
+        await compararDestinoConOrigen(client, validacion.rows);
         await client.query(`
           SELECT setval(
             pg_get_serial_sequence('reservaciones','id'),
             COALESCE((SELECT MAX(id) FROM reservaciones), 1),
-            true
+            COALESCE((SELECT COUNT(*) > 0 FROM reservaciones), false)
           )
         `);
         await client.query('COMMIT');
@@ -282,7 +424,37 @@ async function main() {
       report.targetCountAfter = after.rows[0].count;
 
       const duplicateTarget = await pool.query('SELECT COUNT(*)::int AS count FROM (SELECT codigo_reserva FROM reservaciones GROUP BY codigo_reserva HAVING COUNT(*)>1) d');
-      if (duplicateTarget.rows[0].count !== 0) throw new Error('PostgreSQL contiene códigos duplicados después de la operación');
+      if (duplicateTarget.rows[0].count !== 0) {
+        throw new Error('PostgreSQL contiene códigos duplicados después de la operación');
+      }
+      await compararDestinoConOrigen(pool, validacion.rows);
+    }
+
+    report.targetDb = databaseName;
+    report.targetHost = targetHost;
+    report.targetPort = Number(targetPort);
+
+    if (ejecutar && provenanceManifestPath) {
+      const manifest = {
+        schema: 'SINAC_SQLITE_PROVENANCE_V2',
+        generatedAt: new Date().toISOString(),
+        cutoverDate,
+        responsible,
+        sourcePath: sourceDbPath,
+        sourceSha256,
+        sourceSizeBytes: sourceFile.length,
+        sqliteIntegrity: validacion.integridad,
+        reservationCount: total,
+        uniqueReservationCodes: validacion.uniqueCodes,
+        maxReservationId: validacion.rows.length ? Math.max(...validacion.rows.map((row) => Number(row.id))) : null,
+        executionRequested: true,
+        productionExecution: false,
+        target: { host: targetHost, port: Number(targetPort), database: databaseName },
+        note: 'Manifiesto de procedencia generado sin filas personales ni secretos; no se sobrescribe ni acredita producción por sí solo.',
+      };
+      fs.mkdirSync(path.dirname(provenanceManifestPath), { recursive: true });
+      fs.writeFileSync(provenanceManifestPath, JSON.stringify(manifest, null, 2), { encoding: 'utf8', flag: 'wx' });
+      report.provenanceManifest = provenanceManifestPath;
     }
 
     console.log(JSON.stringify({

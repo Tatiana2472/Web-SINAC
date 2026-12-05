@@ -1,0 +1,28 @@
+{
+  "evidencia": "EV18",
+  "fecha": "2026-12-04T04:16:06.063Z",
+  "fase": "2.3",
+  "entorno": {
+    "host": "127.0.0.1",
+    "port": 5432,
+    "database": "sinac_lab_migrator_guards_phase23_20261203"
+  },
+  "sourceFiles": "temporales sintéticos fuera del repositorio",
+  "validMigration": {
+    "rows": 2,
+    "manifestCreated": true
+  },
+  "conflict": {
+    "rejected": true,
+    "countBefore": 2,
+    "countAfter": 2,
+    "uniqueBefore": 2,
+    "uniqueAfter": 2
+  },
+  "duplicateSourceRejected": true,
+  "wrongSha256Rejected": true,
+  "productionModified": false,
+  "sourceRepositorySqliteUsed": false,
+  "restriccionesYSecuencia": "Verificadas por migración sintética mediante esquema identidad, 2→2 filas y rechazo de conflictos; comprobación independiente de nextval pendiente",
+  "status": "APROBADO_EN_LABORATORIO"
+}
