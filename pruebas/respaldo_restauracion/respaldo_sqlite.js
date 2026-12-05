@@ -8,10 +8,25 @@ import { DatabaseSync, backup } from 'node:sqlite';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const sourceDbPath = process.env.DB_PATH || path.join(__dirname, '../../database/sinac.sqlite');
-// Usar el directorio home del usuario actual en lugar de una ruta fija por nombre de usuario
-const externalBackupDir = process.env.BACKUP_DIR || path.join(os.homedir(), 'Respaldos_Privados_SINAC');
-const logPath = path.join(__dirname, 'respaldo.log');
+const sourceDbPath = process.env.DB_PATH;
+const externalBackupDir = process.env.BACKUP_DIR;
+
+if (!sourceDbPath || !externalBackupDir) {
+  console.error('[ERROR] DB_PATH y BACKUP_DIR deben configurarse explícitamente; no se usa una ruta predeterminada.');
+  process.exit(1);
+}
+
+const resolvedSourceDbPath = path.resolve(sourceDbPath);
+const resolvedBackupDir = path.resolve(externalBackupDir);
+const repoDatabaseDir = path.resolve(__dirname, '../../database') + path.sep;
+if (resolvedSourceDbPath.toLowerCase().startsWith(repoDatabaseDir.toLowerCase())) {
+  console.error('[SEGURIDAD] DB_PATH no puede apuntar a una SQLite del repositorio.');
+  process.exit(1);
+}
+if (!fs.existsSync(resolvedSourceDbPath) || !fs.statSync(resolvedSourceDbPath).isFile()) {
+  console.error('[ERROR] DB_PATH no existe o no es un archivo SQLite.');
+  process.exit(1);
+}
 
 // Clave de cifrado obtenida exclusivamente desde la variable de entorno
 const passphrase = process.env.BACKUP_PASSPHRASE;
@@ -27,7 +42,7 @@ async function ejecutarRespaldo() {
   const fileStamp = timestamp.replace(/[:.]/g, '-');
 
   try {
-    fs.mkdirSync(externalBackupDir, { recursive: true });
+    fs.mkdirSync(resolvedBackupDir, { recursive: true });
   } catch (err) {
     if (err.code === 'EPERM' || err.code === 'EACCES') {
       console.error('[ERROR] Sin permisos para crear el directorio de respaldo: ' + externalBackupDir);
@@ -39,9 +54,14 @@ async function ejecutarRespaldo() {
     process.exit(1);
   }
 
-  const tempBackupSqlite = path.join(externalBackupDir, `sinac_backup_${fileStamp}.sqlite`);
-  const encryptedBackupPath = path.join(externalBackupDir, `sinac_backup_${fileStamp}.sqlite.enc`);
-  const hashFilePath = path.join(externalBackupDir, `sinac_backup_${fileStamp}.sha256`);
+  const tempBackupSqlite = path.join(resolvedBackupDir, `sinac_backup_${fileStamp}.sqlite`);
+  const encryptedBackupPath = path.join(resolvedBackupDir, `sinac_backup_${fileStamp}.sqlite.enc`);
+  const hashFilePath = path.join(resolvedBackupDir, `sinac_backup_${fileStamp}.sha256`);
+  const metadataPath = path.resolve(process.env.BACKUP_METADATA_OUT || path.join(resolvedBackupDir, `sinac_backup_${fileStamp}.json`));
+  const logPath = path.resolve(process.env.BACKUP_LOG_OUT || path.join(resolvedBackupDir, `sinac_backup_${fileStamp}.log`));
+  for (const candidate of [tempBackupSqlite, encryptedBackupPath, hashFilePath, metadataPath, logPath]) {
+    if (fs.existsSync(candidate)) throw new Error(`El archivo ya existe y no se sobrescribirá: ${path.basename(candidate)}`);
+  }
 
   const logs = [];
   const log = (msg) => {
@@ -55,7 +75,7 @@ async function ejecutarRespaldo() {
   log('Directorio de respaldo: [privado — omitido del log]');
 
   // 1. Verificar estado de la base de origen y conteo
-  const dbOrigen = new DatabaseSync(sourceDbPath);
+  const dbOrigen = new DatabaseSync(resolvedSourceDbPath, { readOnly: true });
   const journalMode = dbOrigen.prepare('PRAGMA journal_mode;').get().journal_mode;
   const totalRegistros = dbOrigen.prepare('SELECT COUNT(*) AS total FROM reservaciones;').get().total;
   log(`Modo de journal verificado: ${journalMode}`);
@@ -78,7 +98,7 @@ async function ejecutarRespaldo() {
 
   // Formato del archivo cifrado: [SALT (16B)] + [IV (12B)] + [AUTH_TAG (16B)] + [CIPHERTEXT]
   const payload = Buffer.concat([salt, iv, authTag, encryptedContent]);
-  fs.writeFileSync(encryptedBackupPath, payload);
+  fs.writeFileSync(encryptedBackupPath, payload, { flag: 'wx' });
 
   // Eliminar copia temporal sin cifrar para dejar únicamente el archivo cifrado
   fs.unlinkSync(tempBackupSqlite);
@@ -90,7 +110,8 @@ async function ejecutarRespaldo() {
 
   fs.writeFileSync(
     hashFilePath,
-    `SHA256_ENCRYPTED=${sha256Encrypted}  ${path.basename(encryptedBackupPath)}\nSHA256_SQLITE_RAW=${sha256Original}\nTOTAL_REGISTROS=${totalRegistros}\nTIMESTAMP=${timestamp}\n`
+    `SHA256_ENCRYPTED=${sha256Encrypted}  ${path.basename(encryptedBackupPath)}\nSHA256_SQLITE_RAW=${sha256Original}\nTOTAL_REGISTROS=${totalRegistros}\nTIMESTAMP=${timestamp}\n`,
+    { encoding: 'utf8', flag: 'wx' }
   );
 
   const duracionMs = (performance.now() - inicio).toFixed(2);
@@ -107,13 +128,13 @@ async function ejecutarRespaldo() {
 
   fs.writeFileSync(logPath, logs.join('\n') + '\n', 'utf8');
 
-  // Guardar metadatos del último respaldo para el script de restauración
+  // Guardar metadatos exclusivamente en el directorio privado configurado.
   fs.writeFileSync(
-    path.join(__dirname, 'ultimo_respaldo.json'),
+    metadataPath,
     JSON.stringify(
       {
         timestamp,
-        sourceDbPath,
+        sourceDbPath: resolvedSourceDbPath,
         encryptedBackupPath,
         hashFilePath,
         sha256Encrypted,
@@ -126,7 +147,7 @@ async function ejecutarRespaldo() {
       null,
       2
     ),
-    'utf8'
+    { encoding: 'utf8', flag: 'wx' }
   );
 }
 
