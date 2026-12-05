@@ -1,0 +1,15 @@
+{
+  "identificador": "EV-JOC-01",
+  "fecha": "04/12/2026 11:32:03.398 UTC-06:00",
+  "ambiente": "Laboratorio local, PostgreSQL 18.6 en 127.0.0.1:15432; datos ficticios.",
+  "responsable": "Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.",
+  "condicion_inicial": "Base de prueba con tres reservaciones; destino nuevo; clave sintética conservada mediante Windows DPAPI.",
+  "pasos": [
+    "Ejecutar pg_dump en formato personalizado.",
+    "Verificar el catálogo, cifrar con AES-256-GCM y calcular SHA-256.",
+    "Guardar manifiesto y eliminar el volcado temporal sin cifrar."
+  ],
+  "resultado_esperado": "Respaldo cifrado nuevo, íntegro y con datos de procedencia.",
+  "resultado_obtenido": "Código de salida 0; 3 registros y 6 objetos de catálogo; archivo cifrado de 4246 bytes. Verificación SHA-256 correcta.",
+  "estado": "Aprobada"
+}

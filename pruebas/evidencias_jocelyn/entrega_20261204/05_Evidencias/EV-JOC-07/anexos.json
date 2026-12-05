@@ -1,0 +1,9 @@
+{
+  "archivos": [
+    "01_monitor_DOWN.png",
+    "02_portal_HTTP_404.png",
+    "03_correo_DOWN_1110.png",
+    "monitor_inicial_UP.png"
+  ],
+  "alcance": "La prueba acredita detección externa de indisponibilidad HTTP. No demuestra detección de una falla exclusiva de PostgreSQL."
+}

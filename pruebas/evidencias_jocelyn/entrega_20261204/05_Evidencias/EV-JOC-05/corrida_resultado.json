@@ -1,0 +1,18 @@
+{
+  "inicio": "2026-12-04T17:52:48.399Z",
+  "alcance": "RESPALDO_LABORATORIO_LOCAL_SINTETICO",
+  "solicitudAuto": true,
+  "almacenamientoExternoAutomatico": false,
+  "pruebaDisparadorProgramador": "Verificar por separado LastRunTime/LastTaskResult y horario del Programador",
+  "estado": "APROBADA_GENERACION_RESPALDO",
+  "baseLaboratorio": "sinac_lab_test_jocelyn_20261204173140575_aislada",
+  "archivoCifrado": "pg_sinac_2026-12-04T17-52-50-991Z.dump.enc",
+  "sha256": "9dae2ffe65eb59454482cfe4b089ce140c543e6065bceaa5e8e04a8a6c6e6832",
+  "archivoNuevo": true,
+  "hashVerificado": true,
+  "reservacionesEnRespaldo": 4,
+  "destinoPrivadoLocal": "C:\\Users\\Admin\\OneDrive\\Documentos\\ChatGPT\\SINAC\\Web-SINAC\\.sinac-lab\\20261204173140575\\respaldos_automaticos",
+  "fechaRespaldo": "2026-12-04T17:52:50.991Z",
+  "codigoSalida": 0,
+  "fin": "2026-12-04T17:52:52.759Z"
+}

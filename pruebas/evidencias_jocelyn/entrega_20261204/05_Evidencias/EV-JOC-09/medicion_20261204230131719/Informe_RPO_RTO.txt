@@ -1,0 +1,35 @@
+PRUEBA DE RPO / RTO — JOCELYN
+Fecha: 04/12/2026. Horario mostrado: America/Mexico_City (UTC-06).
+Alcance: laboratorio local con PostgreSQL 18, datos ficticios y base destino nueva.
+
+Estado recuperable certificado: 17:01:47.268.
+Declaración de incidente:       17:01:53.238.
+Servicio verificado:           17:01:55.942.
+
+RPO observado del ensayo = incidente - estado recuperable = 5.970 segundos.
+RTO observado del ensayo = tiempo monótono desde declaración hasta verificación funcional = 2.70367 segundos (2.704 redondeado).
+La diferencia entre marcas UTC redondeadas es 2.704 segundos.
+
+Método: crear tres reservas mediante API y comprobar su consulta; impedir escrituras
+con LOCK TABLE SHARE en la única tabla pública durante el respaldo y hasta registrar
+el estado recuperable certificado. No se presenta esa marca como el instante interno
+del snapshot de pg_dump. Crear una cuarta reserva después del punto certificado;
+declarar incidente, detener backend y aislar origen; restaurar respaldo completo en
+una base nueva, arrancar backend contra esa base y comprobar equivalencia exacta
+de las tres reservas, ausencia de la cuarta y creación/consulta de una nueva.
+
+Resultado: 3/3 reservas recuperadas; 1 reserva posterior fuera del respaldo;
+portal y JavaScript HTTP 200; nueva reserva HTTP 201; consulta posterior: 4 registros;
+acceso sin token HTTP 401. Ocho comprobaciones aprobadas en esta ejecución.
+Comprobaciones adicionales: hash alterado, clave incorrecta y destino existente
+rechazados; health HTTP 503 con PostgreSQL detenido y HTTP 200 tras recuperarlo.
+
+Límites: recuperación automatizada con infraestructura local ya disponible.
+No incluye descarga de Google Drive, reconstrucción del equipo, intervención humana
+ni prueba visual del formulario en navegador. Esta ejecución no mide producción,
+no define objetivos contractuales y no sustituye el ensayo desde la fuente final.
+El respaldo nuevo no se ha subido ni descargado de Drive en esta ejecución.
+El servicio público no fue modificado. Backend y clúster de este ensayo se detuvieron
+al cerrar; los datos y claves protegidas del laboratorio se conservan localmente.
+
+SHA-256 respaldo cifrado: b55a000bf8c1c95bffdbe8ed640a9bb264ea6372aa0fb591b8f2a2b155d75c61

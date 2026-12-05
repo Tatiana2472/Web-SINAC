@@ -11,6 +11,21 @@ dist/
 # Archivos generados por el sistema de respaldo/restauraciÃ³n
 *.sqlite.enc
 *.sha256
+*.dump
+*.dump.enc
+*.manifest.json
+/.sinac-lab/
+/output/respaldos_drive/
+/output/
+*.dpapi
+# Corridas locales: publicar únicamente el conjunto revisado para el equipo.
+/pruebas/evidencias_jocelyn/*
+!/pruebas/evidencias_jocelyn/entrega_20261204/
+!/pruebas/evidencias_jocelyn/entrega_20261204/**
+# Mantener excluidos los secretos y los respaldos también en el conjunto público.
+*.dpapi
+*.dump
+*.dump.enc
 pruebas/respaldo_restauracion/ultimo_respaldo.json
 pruebas/respaldo_restauracion/respaldo.log
 pruebas/respaldo_restauracion/restauracion.log

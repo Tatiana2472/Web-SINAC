@@ -1,0 +1,23 @@
+EV-JOC-01 Respaldo cifrado y manifiesto
+
+Identificador: EV-JOC-01
+
+Fecha: 04/12/2026 11:32:03.398 UTC-06:00
+
+Ambiente: Laboratorio local, PostgreSQL 18.6 en 127.0.0.1:15432; datos ficticios.
+
+Responsable: Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.
+
+Condición inicial: Base de prueba con tres reservaciones; destino nuevo; clave sintética conservada mediante Windows DPAPI.
+
+Pasos: 1. Ejecutar pg_dump en formato personalizado.; 2. Verificar el catálogo, cifrar con AES-256-GCM y calcular SHA-256.; 3. Guardar manifiesto y eliminar el volcado temporal sin cifrar.
+
+Resultado esperado: Respaldo cifrado nuevo, íntegro y con datos de procedencia.
+
+Resultado obtenido: Código de salida 0; 3 registros y 6 objetos de catálogo; archivo cifrado de 4246 bytes. Verificación SHA-256 correcta.
+
+Estado: Aprobada
+
+Alcance y límites: Aprobada exclusivamente para el respaldo sintético local; no respalda la base de Laravel Cloud.
+
+Anexos: respaldo.log, manifiesto_respaldo.json, pg_sinac_2026-12-04T17-32-03-398Z.dump.enc, pg_sinac_2026-12-04T17-32-03-398Z.sha256, pg_sinac_2026-12-04T17-32-03-398Z.manifest.json

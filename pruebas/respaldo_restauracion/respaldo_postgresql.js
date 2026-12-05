@@ -52,9 +52,8 @@ if (!/^sinac_lab_test_[a-z0-9_]+$/.test(process.env.DB_DATABASE)) {
   process.exit(1);
 }
 
-const laboratorioBackupDir = 'C:\\Users\\tatia\\Respaldos_Laboratorio_SINAC_PG';
-if (!process.env.BACKUP_DIR || path.resolve(process.env.BACKUP_DIR).toLowerCase() !== laboratorioBackupDir.toLowerCase()) {
-  console.error('[SEGURIDAD] BACKUP_DIR debe ser exactamente C:\\Users\\tatia\\Respaldos_Laboratorio_SINAC_PG.');
+if (!process.env.BACKUP_DIR || !path.isAbsolute(process.env.BACKUP_DIR)) {
+  console.error('[SEGURIDAD] BACKUP_DIR debe indicar explícitamente una ruta absoluta para los respaldos de laboratorio.');
   process.exit(1);
 }
 
@@ -66,8 +65,9 @@ const dbConfig = {
   password: process.env.DB_PASSWORD,
 };
 
-const externalBackupDir = laboratorioBackupDir;
-const logPath = path.join(__dirname, 'respaldo_postgresql.log');
+const externalBackupDir = path.resolve(process.env.BACKUP_DIR);
+const reportDir = process.env.BACKUP_EVIDENCE_DIR ? path.resolve(process.env.BACKUP_EVIDENCE_DIR) : __dirname;
+const logPath = path.join(reportDir, 'respaldo_postgresql.log');
 const passphrase = process.env.BACKUP_PASSPHRASE;
 
 function buildPgEnv() {
@@ -79,7 +79,7 @@ function buildPgEnv() {
 }
 
 function ejecutarPsqlQuery(sql, database = dbConfig.database) {
-  const args = ['-h', dbConfig.host, '-p', dbConfig.port, '-U', dbConfig.user, '-d', database, '-t', '-A', '-c', sql];
+  const args = ['-X', '--no-password', '-v', 'ON_ERROR_STOP=1', '-h', dbConfig.host, '-p', dbConfig.port, '-U', dbConfig.user, '-d', database, '-t', '-A', '-c', sql];
   return execFileSync(psqlBin, args, { env: buildPgEnv(), encoding: 'utf8' }).trim();
 }
 
@@ -98,6 +98,7 @@ async function ejecutarRespaldoPostgreSQL() {
     path.join(externalBackupDir, `${nombreArchivoBase}.dump`),
     path.join(externalBackupDir, `${nombreArchivoBase}.dump.enc`),
     path.join(externalBackupDir, `${nombreArchivoBase}.sha256`),
+    path.join(externalBackupDir, `${nombreArchivoBase}.manifest.json`),
   ]) {
     if (fs.existsSync(candidate)) {
       throw new Error(`El nombre de respaldo ya existe y no será sobrescrito: ${path.basename(candidate)}`);
@@ -247,9 +248,7 @@ async function ejecutarRespaldoPostgreSQL() {
 
   fs.writeFileSync(logPath, logs.join('\n') + '\n', 'utf8');
 
-  fs.writeFileSync(
-    path.join(__dirname, 'ultimo_respaldo_pg.json'),
-    JSON.stringify(
+  const manifestJson = JSON.stringify(
       {
         timestamp,
         modoEjecucion,
@@ -275,9 +274,9 @@ async function ejecutarRespaldoPostgreSQL() {
       },
       null,
       2
-    ),
-    'utf8'
-  );
+    );
+  fs.writeFileSync(path.join(externalBackupDir, `${nombreArchivoBase}.manifest.json`), manifestJson, { encoding: 'utf8', flag: 'wx' });
+  fs.writeFileSync(path.join(reportDir, 'ultimo_respaldo_pg.json'), manifestJson, 'utf8');
 }
 
 ejecutarRespaldoPostgreSQL().catch((err) => {

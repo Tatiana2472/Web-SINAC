@@ -1,0 +1,20 @@
+{
+  "tarea": "SINAC_Jocelyn_Respaldo_Laboratorio",
+  "fuente": "Get-ScheduledTask y Get-ScheduledTaskInfo consultados después del disparador",
+  "estado": "Ready",
+  "ultimaEjecucion": "2026-12-04T11:52:46-06:00",
+  "ultimoResultado": 0,
+  "proximaEjecucion": "2026-12-05T02:00:00-06:00",
+  "ejecucionesPerdidas": 0,
+  "disparador": "Horario de prueba; no se usó Start-ScheduledTask ni schtasks /Run",
+  "registroEjecucion": "20261204175248392/resultado.json",
+  "archivoNuevo": true,
+  "hashRecalculado": "9dae2ffe65eb59454482cfe4b089ce140c543e6065bceaa5e8e04a8a6c6e6832",
+  "hashCoincide": true,
+  "reservaciones": 4,
+  "alcance": "LABORATORIO_LOCAL_SINTETICO",
+  "zonaHoraria": "America/Mexico_City",
+  "requiereEquipoEncendidoYSesionAbierta": true,
+  "subidaAutomaticaDrive": false,
+  "estadoPrueba": "APROBADA"
+}

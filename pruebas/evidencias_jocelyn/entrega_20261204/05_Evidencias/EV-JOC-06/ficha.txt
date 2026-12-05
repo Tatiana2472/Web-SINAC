@@ -1,0 +1,22 @@
+EV-JOC-06 Circuito programado de respaldo y subida a Drive
+
+Identificador: EV-JOC-06
+
+Fecha: 04/12/2026 16:38:05 UTC-06:00, disparador horario; confirmación posterior de subida en Drive.
+
+Ambiente: Programador de tareas de Windows, PostgreSQL local sintético y Google Drive para escritorio.
+
+Responsable: Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.
+
+Condición inicial: Cliente Drive activo, Documentos excluido y carpeta de respaldos conectada. Se clonaron acción, cuenta y opciones de la tarea diaria en un disparador único de verificación.
+
+Pasos: 1) Esperar la ejecución por horario sin invocar Run ni Start-ScheduledTask. 2) Consultar el resultado de Windows y del ejecutor; comprobar archivo nuevo y hash. 3) Verificar los tres estados de subida en Drive; guardar captura y retirar la tarea temporal.
+
+Resultado esperado: Respaldo generado por horario, íntegro y subido a Drive sin intervención manual en la copia.
+
+Resultado obtenido: Windows ejecutó la tarea a las 16:38:05 con resultado 0. El ejecutor registró código 0, cuatro reservas, archivo nuevo y hash correcto. Drive confirmó los tres archivos de 22-38-17-338Z como Sincronizados y estado Actualizado. La tarea diaria se conservó.
+
+Estado: Aprobada
+
+Alcance y límites: Circuito completo comprobado en laboratorio con un disparador único que usa la misma acción y cuenta de la tarea diaria. La confirmación de subida procede del cliente de Drive. No acredita producción ni nuevas restauraciones de este segundo respaldo.
+Anexos: resultado_copia.json, confirmacion_cliente_drive.json, registro_disparador.json, resultado_programador.json, resultado_ejecutor.json, ejecucion_respaldo.log, confirmacion_circuito.json, cierre_prueba.json, tarea_prueba.xml, drive_subida_confirmada.png

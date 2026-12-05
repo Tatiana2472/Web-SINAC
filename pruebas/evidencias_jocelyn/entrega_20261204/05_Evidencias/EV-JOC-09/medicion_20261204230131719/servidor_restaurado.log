@@ -1,0 +1,6 @@
+[DB] Conexion PostgreSQL verificada: sinac_lab_restore_jocelyn_20261204230131719
+[DB] Tabla reservaciones verificada.
+Servidor SINAC escuchando en el puerto 49676
+[DB] PostgreSQL configurado correctamente.
+[API] Reservacion registrada en PostgreSQL: SINAC-b907113d-bfd6-4efa-b0e6-d0e42b8ef615
+[DB] Conexión inactiva interrumpida: 57P01

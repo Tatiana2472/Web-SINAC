@@ -1,0 +1,23 @@
+EV-JOC-03 Restauración local y funcionamiento del portal
+
+Identificador: EV-JOC-03
+
+Fecha: 04/12/2026 11:32:06.092 UTC-06:00 a 04/12/2026 11:32:09.373 UTC-06:00
+
+Ambiente: Aplicación local conectada a una base restaurada nueva; infraestructura de laboratorio existente.
+
+Responsable: Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.
+
+Condición inicial: Tres reservas incluidas en el respaldo y una cuarta creada después; servidor de origen disponible.
+
+Pasos: 1. Declarar el incidente y detener el servidor HTTP.; 2. Aislar la base de origen por cambio de nombre y restaurar en otra base.; 3. Iniciar la aplicación; comparar datos y probar portada, JavaScript, lectura y nueva reserva.
+
+Resultado esperado: Recuperar los datos del respaldo y volver a operar sin consultar la base original.
+
+Resultado obtenido: Tres reservas recuperadas con todos sus campos; cero duplicados y faltantes respecto al respaldo. HTTP y nueva reserva correctos. La cuarta reserva posterior al respaldo no se recuperó, como se esperaba.
+
+Estado: Aprobada
+
+Alcance y límites: Verificación por HTTP/API. No acredita interacción visual completa, reconstrucción de infraestructura ni recuperación productiva.
+
+Anexos: resultado.json, resultado_restauracion_pg.json, restauracion.log, servidor_restaurado.log

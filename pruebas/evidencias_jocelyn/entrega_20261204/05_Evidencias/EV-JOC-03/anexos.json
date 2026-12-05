@@ -1,0 +1,9 @@
+{
+  "archivos": [
+    "resultado.json",
+    "resultado_restauracion_pg.json",
+    "restauracion.log",
+    "servidor_restaurado.log"
+  ],
+  "alcance": "Verificación por HTTP/API. No acredita interacción visual completa, reconstrucción de infraestructura ni recuperación productiva."
+}

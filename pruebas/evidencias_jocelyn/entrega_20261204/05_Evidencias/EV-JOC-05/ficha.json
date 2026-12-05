@@ -1,0 +1,15 @@
+{
+  "identificador": "EV-JOC-05",
+  "fecha": "04/12/2026 11:52:46 UTC-06:00, según el Programador de tareas.",
+  "ambiente": "Windows del equipo de Jocelyn; base sintética local.",
+  "responsable": "Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.",
+  "condicion_inicial": "Tarea diaria registrada a las 02:00 de Ciudad de México y disparador de prueba de una sola ejecución.",
+  "pasos": [
+    "Registrar la tarea con secretos fuera de sus argumentos.",
+    "Esperar el disparador de prueba sin ejecutar manualmente la tarea.",
+    "Consultar LastRunTime y LastTaskResult; recalcular el hash del archivo nuevo."
+  ],
+  "resultado_esperado": "Ejecución por horario, salida 0 y nuevo respaldo cifrado íntegro.",
+  "resultado_obtenido": "Windows registró la ejecución a las 11:52:46 y resultado 0. El ejecutor terminó con código 0; produjo un respaldo nuevo de cuatro reservas con hash correcto.",
+  "estado": "Aprobada"
+}

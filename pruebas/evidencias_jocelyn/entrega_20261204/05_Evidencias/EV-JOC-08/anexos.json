@@ -1,0 +1,10 @@
+{
+  "archivos": [
+    "despliegue_recuperado.png",
+    "registro_inicial_monitoreo.json",
+    "05_incidente_resuelto_5m03s.png",
+    "06_correo_UP_1115.png",
+    "cierre_incidente.json"
+  ],
+  "alcance": "Aprobada para recuperación de disponibilidad HTTP y notificaciones del entorno mostrado. La persistencia de reservaciones sigue no verificada y queda fuera de esta ficha. Los 303 s del monitor y los 1 min 16 s de despliegue no equivalen al RTO de restauración."
+}

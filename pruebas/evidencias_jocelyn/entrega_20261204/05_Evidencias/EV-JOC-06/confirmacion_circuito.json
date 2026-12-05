@@ -1,0 +1,22 @@
+{
+  "fecha": "2026-12-04",
+  "estado": "APROBADA_CIRCUITO_PROGRAMADO_A_DRIVE",
+  "alcance": "LABORATORIO_LOCAL_SINTETICO",
+  "horaProgramador": "2026-12-04T16:38:05-06:00",
+  "codigoSalidaWindows": 0,
+  "codigoSalidaEjecutor": 0,
+  "disparador": "Único por horario, misma acción y cuenta de la tarea diaria",
+  "corrida": "20261204223809566",
+  "sha256": "679e62510a260a00ea000a317151c1043d34f92ba4a6bbed1a57ff7f65a28403",
+  "registros": 4,
+  "archivos": [
+    "pg_sinac_2026-12-04T22-38-17-338Z.dump.enc",
+    "pg_sinac_2026-12-04T22-38-17-338Z.sha256",
+    "pg_sinac_2026-12-04T22-38-17-338Z.manifest.json"
+  ],
+  "confirmacionRemota": "Google Drive para escritorio muestra El contenido se ha subido correctamente y Sincronizado para los tres archivos nuevos",
+  "estadoCliente": "Actualizado",
+  "captura": "drive_subida_confirmada.png",
+  "tareaDiariaAlterada": false,
+  "limite": "Confirmación del cliente de Drive; este respaldo nuevo no se descargó para una segunda restauración. La restauración externa ya consta en EV-JOC-04."
+}

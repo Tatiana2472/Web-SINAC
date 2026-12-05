@@ -69,6 +69,10 @@ if (process.env.DATABASE_URL) {
 }
 
 // Protección contra restauraciones destructivas.
+if (!['127.0.0.1', 'localhost'].includes(dbConfig.host.toLowerCase()) || String(dbConfig.port) !== '15432') {
+  console.error('[SEGURIDAD] La restauración de laboratorio requiere localhost:15432.');
+  process.exit(1);
+}
 const nombreDestino = dbConfig.cleanDatabase;
 
 if (!/^sinac_lab_restore_[a-z0-9_]+$/.test(nombreDestino)) {
@@ -92,8 +96,11 @@ if (!process.env.BACKUP_DIR) {
 }
 
 const externalBackupDir = path.resolve(process.env.BACKUP_DIR);
-const metaPath = path.join(__dirname, 'ultimo_respaldo_pg.json');
-const logPath = path.join(__dirname, 'restauracion_postgresql.log');
+const reportDir = process.env.BACKUP_EVIDENCE_DIR ? path.resolve(process.env.BACKUP_EVIDENCE_DIR) : __dirname;
+const metaPath = process.env.BACKUP_MANIFEST_PATH
+  ? path.resolve(process.env.BACKUP_MANIFEST_PATH)
+  : path.join(reportDir, 'ultimo_respaldo_pg.json');
+const logPath = path.join(reportDir, 'restauracion_postgresql.log');
 // La clave de cifrado debe configurarse fuera del código.
 const passphrase = process.env.BACKUP_PASSPHRASE;
 
@@ -114,6 +121,7 @@ function buildPgEnv() {
 
 function ejecutarPsqlQuery(sql, database = 'postgres') {
   const args = [
+    '-X', '--no-password', '-v', 'ON_ERROR_STOP=1',
     '-h',
     dbConfig.host,
     '-p',
@@ -298,6 +306,8 @@ function ejecutarRestauracionPostgreSQL() {
         dbConfig.cleanDatabase,
         '--no-owner',
         '--no-privileges',
+        '--exit-on-error',
+        '--single-transaction',
         tempRestoreDump,
       ],
       { env: buildPgEnv() }
@@ -311,7 +321,6 @@ function ejecutarRestauracionPostgreSQL() {
   }
 
   // 5. Verificar integridad, conteos y unicidad después de la restauración
-  const conteoOrigen = Number(ejecutarPsqlQuery("SELECT COUNT(*) FROM reservaciones;", dbConfig.sourceDatabase));
   const conteoRestaurado = Number(
     ejecutarPsqlQuery('SELECT COUNT(*) FROM reservaciones;', dbConfig.cleanDatabase)
   );
@@ -321,11 +330,14 @@ function ejecutarRestauracionPostgreSQL() {
   const duplicados = conteoRestaurado - codigosUnicos;
   const conteoEsperado = Number.isInteger(meta.totalReservaciones) ? meta.totalReservaciones : null;
   const faltantes = conteoEsperado === null ? null : conteoEsperado - conteoRestaurado;
+  if (conteoEsperado === null || faltantes !== 0 || duplicados !== 0) {
+    throw new Error('La base restaurada no coincide con el conteo del manifiesto o contiene códigos duplicados.');
+  }
 
   const rtoTotalMs = (performance.now() - inicioRto).toFixed(2);
   const rtoTotalSeg = (Number(rtoTotalMs) / 1000).toFixed(4);
 
-  log(`Conteo de registros en base origen ('${dbConfig.sourceDatabase}'):      ${conteoOrigen}`);
+  log(`Conteo de registros esperado según manifiesto: ${conteoEsperado}`);
   log(`Conteo de registros en base restaurada ('${dbConfig.cleanDatabase}'): ${conteoRestaurado}`);
   log(`Códigos de reserva únicos verificados: ${codigosUnicos} (Duplicados: ${duplicados} | Faltantes respecto al manifiesto: ${faltantes === null ? 'no registrado' : faltantes})`);
   log('Comprobación técnica de integridad de la restauración PostgreSQL: completada; no incluye validación de la aplicación web ni del servicio completo.');
@@ -336,7 +348,7 @@ function ejecutarRestauracionPostgreSQL() {
   fs.writeFileSync(logPath, logs.join('\n') + '\n', 'utf8');
 
   fs.writeFileSync(
-    path.join(__dirname, 'resultado_restauracion_pg.json'),
+    path.join(reportDir, 'resultado_restauracion_pg.json'),
     JSON.stringify(
       {
         timestamp: new Date().toISOString(),

@@ -35,6 +35,17 @@ app.use((req, res, next) => {
 app.use(cors());
 app.use(express.json({ limit: '100kb' }));
 
+// Comprueba también PostgreSQL para que el monitor detecte fallos de la base.
+app.get('/health', async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    await pool.query({ text: 'SELECT 1', query_timeout: 5000 });
+    res.status(200).json({ status: 'ok', database: 'up' });
+  } catch {
+    res.status(503).json({ status: 'unavailable', database: 'down' });
+  }
+});
+
 // ==========================================
 // 2. ARCHIVOS ESTATICOS DEL SITIO
 // ==========================================

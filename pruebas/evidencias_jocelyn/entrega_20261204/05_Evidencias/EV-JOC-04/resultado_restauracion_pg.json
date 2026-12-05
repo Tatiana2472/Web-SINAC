@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-04T17:39:56.499Z",
+  "sourceDatabase": "sinac_lab_test_jocelyn_20261204173140575",
+  "cleanDatabase": "sinac_lab_restore_drive_20261204173952822",
+  "encryptedFileName": "pg_sinac_2026-12-04T17-32-03-398Z.dump.enc",
+  "sha256Verified": true,
+  "aes256GcmVerified": true,
+  "conteoRestaurado": 3,
+  "codigosUnicos": 3,
+  "duplicados": 0,
+  "faltantesRespectoAlManifiesto": 0,
+  "rtoTecnicoPostgreSQLMs": 2050.61,
+  "rtoTecnicoPostgreSQLSeg": 2.0506,
+  "rtoOperativoWebSinacMedido": false,
+  "rpoMedido": false
+}
