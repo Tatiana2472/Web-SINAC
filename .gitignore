@@ -1,4 +1,4 @@
-﻿node_modules
+node_modules
 .vs/
 *.sqlite
 *.sqlite-wal
@@ -8,11 +8,17 @@
 *.db-shm
 dist/
 
-# Archivos generados por el sistema de respaldo/restauraciÃ³n
+# Archivos generados por el sistema de respaldo y restauración
 *.sqlite.enc
+*.dump
+*.dump.enc
+*.enc
+*.gz
+*.dpapi
 *.sha256
 *.bak
 *.log
+evidencias_royner.zip
 pruebas/respaldo_restauracion/ultimo_respaldo.json
 pruebas/respaldo_restauracion/*respaldo*.json
 pruebas/respaldo_restauracion/*restauracion*.json
