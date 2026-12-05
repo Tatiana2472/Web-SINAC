@@ -1,0 +1,32 @@
+{
+  "evidencia": "EV19",
+  "fase": "2.3",
+  "fecha": "2026-12-04T04:18:22Z",
+  "entorno": "Laboratorio local PostgreSQL 127.0.0.1:5432",
+  "baseAutorizada": "web_sinac_audit_lab_20261203",
+  "healthDisponible": {
+    "statusEsperado": 200,
+    "statusComprobado": 200,
+    "cuerpo": "status=ok, service=web-sinac, database=ok",
+    "resultado": "APROBADO"
+  },
+  "healthSinPostgresql": {
+    "statusEsperado": 503,
+    "statusComprobado": 503,
+    "cuerpo": "status=degraded, service=web-sinac, database=unavailable",
+    "resultado": "APROBADO"
+  },
+  "apiSinBase": {
+    "statusEsperado": 503,
+    "statusComprobado": 503,
+    "resultado": "APROBADO",
+    "nota": "Las operaciones de negocio quedan bloqueadas antes de autenticación y procesamiento"
+  },
+  "cors": {
+    "rutaRechazada": true,
+    "comodinRechazado": true,
+    "origenExactoAceptado": true
+  },
+  "credencialesExpuestas": false,
+  "produccionModificada": false
+}
