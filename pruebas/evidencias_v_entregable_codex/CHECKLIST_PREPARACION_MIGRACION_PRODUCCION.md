@@ -47,13 +47,15 @@ Estados permitidos: `COMPLETADO`, `PENDIENTE`, `BLOQUEO`, `NO APLICA`. Un punto 
 - [x] `COMPROBADO_LABORATORIO` Ensayo con confirmación explícita de origen/destino: base nueva `sinac_lab_test_dryrun_final_20261203`, código 0, destino 0 → 0.
 - [x] `COMPROBADO_LABORATORIO` API, autenticación y persistencia: 401, 400, 3 reservaciones sintéticas y persistencia 3/3 tras reinicio.
 - [x] `COMPROBADO_LABORATORIO` Conflicto sintético: código 1, 2 → 2 registros, 2 códigos únicos y sin cambios parciales.
-- [ ] `COMPLETADO_LABORATORIO` El origen dentro de `database/` es rechazado en `--execute`.
+- [x] `COMPLETADO_LABORATORIO` El origen dentro de `database/` es rechazado en `--execute` sin conexión ni escritura.
 - [ ] `BLOQUEO` Origen productivo validado por ruta, hash, operador y acta; la ubicación externa por sí sola no basta.
 - [x] `COMPROBADO_LABORATORIO` El verificador de procedencia exige ruta aprobada, SHA-256, fecha, responsable, integridad y manifiesto no sobrescribible; solo se probó con SQLite sintética.
 - [ ] `BLOQUEO` `SINAC_MIGRATION_AUTHORIZED=1` solo se establecerá durante la ventana autorizada.
 - [ ] `BLOQUEO` `--confirm-source` y `--confirm-target` coinciden exactamente con los destinos aprobados.
 - [ ] `BLOQUEO` No existe `DATABASE_URL` residual o destino alternativo en el entorno de ejecución.
 - [ ] `BLOQUEO` Secretos viven únicamente en el gestor de secretos; no aparecen en comandos, logs ni capturas.
+- [x] `COMPROBADO_LABORATORIO` El migrador exige SHA-256 completo, manifiesto no sobrescribible y confirmación exacta de host, puerto y base.
+- [x] `COMPROBADO_LABORATORIO` Conflicto de ID/código, duplicados de origen y hash incorrecto fueron rechazados con base sintética.
 
 ## E. Corte y ejecución
 
@@ -80,6 +82,13 @@ Estados permitidos: `COMPLETADO`, `PENDIENTE`, `BLOQUEO`, `NO APLICA`. Un punto 
 - [ ] `BLOQUEO` Logs, errores 5xx, latencia y conexiones TLS revisados.
 - [ ] `BLOQUEO` Se preservaron los registros creados durante el corte o se documentó su reconciliación.
 - [ ] `BLOQUEO` Responsable autoriza reabrir escrituras.
+
+## G.1 Monitoreo
+
+- [x] `COMPROBADO_LABORATORIO` `/health` responde 200 y confirma conexión PostgreSQL sin exponer configuración.
+- [x] `COMPROBADO_LABORATORIO` Un puerto local no atendido produce código de verificación 1.
+- [ ] `BLOQUEO` UptimeRobot configurado por una persona autorizada con URL productiva aprobada.
+- [ ] `BLOQUEO` Alerta y recuperación de UptimeRobot verificadas y documentadas.
 
 ## H. Auditoría productiva de solo lectura — EV13
 

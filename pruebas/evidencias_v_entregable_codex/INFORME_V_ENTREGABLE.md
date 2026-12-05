@@ -134,3 +134,134 @@ También se ejecutó una carga de escritura controlada en la base nueva `sinac_l
 ## Autorización requerida antes de continuar
 
 Se requiere autorización expresa del responsable para acceder a datos reales, detener escrituras, migrar SQLite de producción, cambiar variables de Laravel Cloud, rotar el token administrativo, desplegar/redeployar, usar una URL remota o realizar una reversión de producción.
+
+## Actualización técnica final — Fase 2.1, 04 de diciembre de 2026
+
+Estado general: **PARCIALMENTE APROBADA EN LABORATORIO; PRODUCCIÓN NO APROBADA**.
+
+Pruebas verificadas en esta revisión:
+
+- `npm audit --json`: 0 vulnerabilidades.
+- `npm ls`: árbol resuelto sin inconsistencias.
+- `npm run build`: código 0; solamente advertencia por bundle mayor a 500 kB.
+- `git diff --check`: sin errores.
+- EV16: migración sintética 2/2, conflicto rechazado y conteos 2→2.
+- EV17: respaldo/restauración SQLite sintética aprobados; hash cifrado coincidente, `PRAGMA integrity_check=ok`, conteos 1→1 y RTO técnico 48.94 ms.
+
+Pruebas rechazadas por falta de configuración autorizada en esta sesión:
+
+- Suite HTTP/API PostgreSQL: falta `SINAC_TEST_LAB_AUTHORIZED` y variables locales.
+- Guardas del migrador: faltan variables PostgreSQL locales.
+- Health de laboratorio: falta `SINAC_HEALTH_LAB_AUTHORIZED=1`.
+
+No se marcaron como aprobadas esas suites. No se ejecutaron migraciones productivas, no se modificaron bases productivas ni SQLite originales y no se hizo commit, push, merge ni migración.
+
+Hallazgos que requieren corrección:
+
+1. Restringir CORS a orígenes conocidos en producción.
+2. Definir el comportamiento real de `/health` ante base caída: el arranque actual bloquea el listener si PostgreSQL falla, por lo que no puede probarse 503 desde una instancia que no inició.
+3. Abrir el SQLite fuente de restauración en modo solo lectura.
+4. Mantener fuera del repositorio `ultimo_respaldo.json` y otro manifiesto con rutas absolutas; los respaldos se mantienen fuera.
+
+Pendientes externos: credenciales de laboratorio, acceso autorizado a Laravel Cloud/producción, SQLite real de producción, ventana de corte, reversión formal, Google Drive y UptimeRobot. Evidencia sintética completa: `EV17_respaldo_restauracion_sqlite_sintetica.json`.
+
+## Fase 2.2 — Correcciones finales, 04 de diciembre de 2026
+
+### Cambios implementados
+
+- CORS restringido por `CORS_ALLOWED_ORIGINS`, con dominios separados por comas.
+- Producción rechaza el arranque si no existe una lista CORS exacta y rechaza el comodín `*`.
+- Los entornos de laboratorio admiten orígenes localhost únicamente fuera de producción.
+- `/health` consulta PostgreSQL mediante `pool.query('SELECT 1')`, devuelve 200 disponible y 503 degradado sin revelar configuración.
+- El servidor HTTP puede iniciar durante una caída PostgreSQL para informar 503 desde `/health`.
+- La restauración abre las SQLite restaurada y original con `readOnly: true` para integridad y conteos sin escritura.
+- Los metadatos ya se escriben en `BACKUP_METADATA_OUT` o el directorio privado de respaldos; no se crea `pruebas/respaldo_restauracion/ultimo_respaldo.json`.
+- `.gitignore` excluye `.env*`, excepto `.env.example`, y manifiestos/metadatos de respaldos.
+
+### Evidencia de validación
+
+- CORS permitido con `https://sinac.example.test`: respuesta 200 y cabecera `Access-Control-Allow-Origin` correcta.
+- CORS denegado con `https://evil.example.test`: sin cabecera `Access-Control-Allow-Origin`.
+- Producción sin `CORS_ALLOWED_ORIGINS`: salida controlada con código 1.
+- PostgreSQL sintético inaccesible: `/health` respondió HTTP 503 con `database=unavailable` y sin secretos.
+- EV17 rerun: SHA-256 cifrado `aeb7d87f4cf2db4d1cdea9e864da0ac4be224d20102a2bfa2cc975fd3d5179ac` y SHA-256 SQLite `7b2e30ab474a8f0ddd6d077f90dade36286287c96ccf165ad97380251531f87f`.
+- Respaldos/restauración sintéticos: código 0, integridad `ok`, conteos 1→1 y RTO 46.16 ms.
+
+## Fase 2.3 — Validación técnica final, 04 de diciembre de 2026
+
+### Correcciones reales aplicadas
+
+- `.gitignore` protege registros `.log`, `.bak`, `.env*`, respaldos cifrados y metadatos JSON.
+- El servidor verifica PostgreSQL y inicializa el esquema antes de habilitar operaciones de negocio; mientras no esté listo, `/api/*` responde 503.
+- CORS acepta únicamente orígenes HTTP/HTTPS exactos sin ruta, credenciales, consulta ni fragmento.
+- La producción rechaza CORS vacío, `*`, rutas y otros formatos inválidos.
+- El migrador conserva identificadores originales, valida identidad/secuencia y realiza comparaciones críticas dentro de la transacción antes de COMMIT.
+- Las pruebas negativas del migrador requieren que el proceso termine con error y que el mensaje coincida con el rechazo esperado.
+- La suite EV18 se ejecutó contra una base nueva `sinac_lab_migrator_guards_phase23_20261203`, que fue comprobada como inexistente antes de crearla.
+
+### Resultados ejecutados
+
+| Prueba | Resultado |
+|---|---|
+| PostgreSQL laboratorio `127.0.0.1:5432` | APROBADO; base `web_sinac_audit_lab_20261203` existente y conectada |
+| `/health` con PostgreSQL disponible | APROBADO; HTTP 200 |
+| `/health` sin PostgreSQL | APROBADO; HTTP 503 |
+| Operaciones `/api/*` antes de base lista | APROBADO; HTTP 503 |
+| CORS exacto permitido | APROBADO |
+| CORS con ruta, credenciales, consulta o fragmento | APROBADO; rechazado |
+| CORS `*` en producción | APROBADO; rechazado |
+| Guardas sintéticas EV18 | APROBADO; migración 2/2, conflicto, duplicado y SHA-256 incorrecto rechazados |
+| `npm audit` | APROBADO; 0 vulnerabilidades |
+| `npm ls` | APROBADO |
+| `npm run build` | APROBADO; advertencia de bundle grande |
+| `git diff --check` | APROBADO |
+
+### Pruebas no ejecutadas
+
+- Suite API completa: bloqueada porque `SINAC_TEST_LAB_AUTHORIZED=1` no está configurado.
+- Suite health dedicada: bloqueada porque `SINAC_HEALTH_LAB_AUTHORIZED=1` no está configurado.
+- Prueba independiente de `nextval`: no incluida en EV18 ejecutada; pendiente de autorización separada.
+- Migración productiva y cambios en bases reales: no ejecutados por restricción.
+
+Evidencias nuevas: `EV18_guardas_migrador_phase23_20261203.json` y `EV19_health_phase23_20261203.json`.
+
+---
+
+## Actualización de cierre — 4 de diciembre de 2026
+
+Esta actualización complementa las fases 2.1, 2.2 y 2.3. Los estados de pruebas rechazadas por falta de configuración corresponden a ejecuciones históricas y no representan necesariamente el resultado final.
+
+### Resultados posteriores verificados
+
+| Comprobación | Resultado |
+|---|---|
+| Suite HTTP/API local | APROBADA: health 200, autenticación 401, validaciones 400 |
+| Creación de reservaciones sintéticas | APROBADA: 3 respuestas HTTP 201 |
+| Persistencia después de reinicio local | APROBADA: 3/3 registros |
+| EV16 y EV18, guardas del migrador | APROBADAS EN LABORATORIO |
+| EV17, restauración SQLite sintética | APROBADA: 1/1 registro |
+| Restauración SQLite sintética posterior | APROBADA: 3/3 registros |
+| EV19, disponibilidad y CORS | APROBADA EN LABORATORIO |
+| Verificador local de health | Sintaxis correcta y detección de indisponibilidad comprobada |
+| Rendimiento GET / | 15/15, 0 % errores, p95 60,30 ms |
+| Rendimiento GET /api/reservations | 15/15, 0 % errores, p95 54,21 ms |
+| npm audit | 0 vulnerabilidades reportadas |
+| npm run build | Exitoso; advertencia de bundle grande |
+
+Las pruebas HTTP se ejecutaron en una base PostgreSQL dedicada de laboratorio. Las pruebas de rendimiento fueron pequeñas y únicamente de lectura.
+
+### Estado de integración Git
+
+Los cambios técnicos están publicados en la rama `integracion/prueba-main-v-entregable`. Esta publicación no equivale a una integración con `main`.
+
+### Monitoreo y colaboración
+
+El monitoreo de staging con UptimeRobot y las pruebas de respaldo PostgreSQL fueron reportados por Jocelyn. Sus resultados deben revisarse e incorporarse desde su rama antes de considerarlos evidencia integrada.
+
+El monitoreo productivo no ha sido verificado.
+
+### Pendientes de producción
+
+Permanecen pendientes la confirmación de origen SQLite productivo, la validación del destino PostgreSQL, el respaldo final autorizado, la ventana de corte, la migración productiva, el plan de reversión y las comprobaciones posteriores al despliegue.
+
+**Estado de cierre: PARCIALMENTE APROBADO EN LABORATORIO. PRODUCCIÓN NO VERIFICADA NI AUTORIZADA.**

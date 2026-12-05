@@ -144,3 +144,85 @@ El DRY RUN de la SQLite restaurada terminó con código 0, `integrity_check=ok`,
 ## Conclusión
 
 El código, dependencias declaradas, seguridad básica, estructura PostgreSQL y API quedaron auditados en laboratorio. La base `web_sinac_audit_lab_20261203` terminó con 6 registros sintéticos, 6 códigos únicos, 0 grupos duplicados y secuencia en 6 después de dos ejecuciones de la suite; las validaciones inválidas no insertaron registros. La migración productiva permanece **PENDIENTE** y no debe ejecutarse hasta contar con fuente SQLite autorizada, destino confirmado, respaldo final y autorización formal de corte.
+
+---
+
+## Actualización consolidada — 4 de diciembre de 2026
+
+### Alcance
+
+Esta actualización documenta resultados posteriores a la auditoría inicial. Las pruebas se ejecutaron únicamente en laboratorios locales, sin realizar migración, restauración ni despliegue en producción.
+
+### Backend y seguridad
+
+- Se implementó la configuración CORS mediante `CORS_ALLOWED_ORIGINS`.
+- Se verificó el rechazo de configuraciones CORS vacías y comodines en modo producción.
+- Se comprobó `/health` con PostgreSQL disponible (HTTP 200) y no disponible (HTTP 503).
+- La API responde HTTP 503 ante indisponibilidad de PostgreSQL, según EV19.
+- Las comprobaciones de CORS y disponibilidad están documentadas en EV19.
+
+### Pruebas de integración
+
+La suite HTTP ejecutada contra `sinac_lab_test_integracion_v5` verificó:
+
+- HTTP 200 en `/health`.
+- HTTP 401 ante solicitudes sin autorización.
+- HTTP 400 para datos inválidos.
+- HTTP 201 para tres reservaciones ficticias.
+- Persistencia de 3/3 reservaciones después de reiniciar el servidor local.
+
+Estas pruebas no se ejecutaron contra producción.
+
+### Migración y protección de datos
+
+- EV16 y EV18 documentan pruebas sintéticas del migrador SQLite a PostgreSQL.
+- Se comprobó el rechazo de conflictos, fuentes duplicadas y hashes SHA-256 incorrectos.
+- El migrador requiere autorización y confirmaciones explícitas.
+- No se ejecutó ninguna migración productiva.
+
+### Respaldo y restauración SQLite
+
+- EV17 documenta una restauración sintética de 1/1 registro con integridad correcta.
+- Una ejecución posterior verificó la recuperación aislada de 3/3 registros ficticios, con la fuente original fuera de su ubicación inicial.
+- Se comprobaron cifrado AES-256-GCM, verificación SHA-256 e integridad SQLite.
+- Los tiempos medidos corresponden a operaciones técnicas de laboratorio y no representan el RTO operativo de producción.
+
+### Rendimiento de lectura
+
+El 4 de diciembre de 2026 se registraron dos escenarios locales:
+
+| Escenario | Solicitudes exitosas | Errores | p95 |
+|---|---:|---:|---:|
+| GET / | 15/15 | 0 % | 60,30 ms |
+| GET /api/reservations | 15/15 | 0 % | 54,21 ms |
+
+Ambos escenarios cumplieron los umbrales definidos de 0 % de errores y p95 inferior a 500 ms. Esta prueba pequeña no establece la capacidad máxima del sistema.
+
+### Dependencias y compilación
+
+- `npm audit`: 0 vulnerabilidades reportadas.
+- `npm ls --depth=0`: dependencias instaladas sin inconsistencias reportadas.
+- `npm run build`: compilación exitosa con Vite 6.4.6.
+- Permanece una advertencia por el tamaño del bundle principal.
+
+### Monitoreo
+
+- Se implementó `pruebas/monitoreo/verificar_health_laboratorio.js`.
+- Se comprobó su sintaxis y la detección de un puerto local no disponible.
+- El monitoreo de staging con UptimeRobot fue reportado por una integrante del equipo, pero sus evidencias deben revisarse antes de incorporarlo como validado.
+- No se comprobó monitoreo productivo.
+
+### Pendientes de producción
+
+- Confirmar la procedencia y el respaldo autorizado de SQLite productiva.
+- Confirmar la base PostgreSQL y las condiciones de conexión productiva.
+- Obtener autorización formal para migración, ventana de corte y plan de reversión.
+- Verificar almacenamiento externo independiente y restauración desde ese medio.
+- Incorporar y revisar las evidencias de monitoreo de staging.
+- Validar despliegue y persistencia posteriores únicamente con autorización.
+
+### Conclusión actualizada
+
+Los controles de backend, pruebas HTTP, migración sintética, respaldo y restauración SQLite, monitoreo local y rendimiento de lectura presentan resultados favorables dentro de los laboratorios documentados.
+
+**Estado general: PARCIALMENTE APROBADO EN LABORATORIO. MIGRACIÓN Y OPERACIÓN PRODUCTIVA NO VERIFICADAS NI AUTORIZADAS.**
