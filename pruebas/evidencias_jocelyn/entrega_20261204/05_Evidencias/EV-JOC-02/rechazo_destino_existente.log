@@ -1,0 +1,11 @@
+[2026-12-04T17:32:09.532Z] === INICIO DE RESTAURACIÓN DE POSTGRESQL 18.6 EN AMBIENTE LIMPIO ===
+[2026-12-04T17:32:09.537Z] Archivo cifrado en la ubicación configurada: pg_sinac_2026-12-04T17-32-03-398Z.dump.enc
+[2026-12-04T17:32:09.537Z] Nota: el manifiesto y el hash independiente deben estar disponibles fuera de la base que se intenta recuperar.
+[2026-12-04T17:32:09.537Z] Base de datos origen de referencia: sinac_lab_test_jocelyn_20261204173140575
+[2026-12-04T17:32:09.537Z] Base de datos destino (ambiente limpio y separado): sinac_lab_restore_jocelyn_20261204173140575
+[2026-12-04T17:32:09.537Z] Hash SHA-256 esperado (.dump.enc):  0f6f96911b9b54cdf11a990b34d53f66c02fa5a2ce6eaaa8b144bb9a028cc5b8
+[2026-12-04T17:32:09.537Z] Hash SHA-256 calculado (.dump.enc): 0f6f96911b9b54cdf11a990b34d53f66c02fa5a2ce6eaaa8b144bb9a028cc5b8
+[2026-12-04T17:32:09.538Z] Verificación criptográfica SHA-256 en almacenamiento externo: OK (0.06 ms)
+[2026-12-04T17:32:09.622Z] Descifrado AES-256-GCM y verificación de etiqueta de autenticación: OK (84.15 ms)
+[2026-12-04T17:32:09.622Z] Hash SHA-256 del volcado pg_dump descifrado: 02379af424665ce747d8571e002082f16ad6940ab80ddf648e749201bbb568d2 (coincidencia exacta)
+[ERROR] Falló la restauración de PostgreSQL: [SEGURIDAD] La base sinac_lab_restore_jocelyn_20261204173140575 ya existe. La restauración se cancela para evitar modificar datos existentes.

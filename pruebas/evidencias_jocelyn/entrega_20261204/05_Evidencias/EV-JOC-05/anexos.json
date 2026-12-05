@@ -1,0 +1,11 @@
+{
+  "archivos": [
+    "registro_tarea.json",
+    "verificacion_programador.json",
+    "tarea_registrada.xml",
+    "corrida_resultado.json",
+    "corrida_ultimo_respaldo_pg.json",
+    "corrida_ejecucion.log"
+  ],
+  "alcance": "Requiere equipo encendido, sesión abierta y archivos disponibles. Esta ejecución fue anterior a conectar la copia a Drive; no prueba por sí sola todo el circuito programado hasta la nube."
+}

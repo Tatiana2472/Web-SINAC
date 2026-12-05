@@ -1,0 +1,64 @@
+{
+  "inicio": "2026-12-04T17:31:40.725Z",
+  "alcance": "LABORATORIO_LOCAL_SINTETICO",
+  "copiaExternaVerificada": false,
+  "uptimeRobotConfigurado": false,
+  "pruebas": [
+    {
+      "prueba": "Creación y consulta de tres reservaciones ficticias mediante API",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Respaldo AES-256-GCM con hash y manifiesto transportable",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Paquete para Drive preparado con clave de laboratorio protegida localmente mediante DPAPI",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Rechazo de respaldo alterado y clave incorrecta antes de crear la base destino",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Restauración en una base nueva sin consultar la base de origen",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Portal y JavaScript disponibles por HTTP; API conserva datos y permite reservar tras restaurar",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Rechazo de restauración sobre base existente sin modificar reservaciones",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Health devuelve 503 ante caída local de PostgreSQL y 200 al recuperar la base",
+      "estado": "APROBADA"
+    }
+  ],
+  "preparacionDrive": {
+    "session": "20261204173140575",
+    "uploadDir": "C:\\Users\\Admin\\OneDrive\\Documentos\\ChatGPT\\SINAC\\Web-SINAC\\output\\respaldos_drive\\20261204173140575",
+    "manifestName": "pg_sinac_2026-12-04T17-32-03-398Z.manifest.json",
+    "claveProtegidaDPAPI": true
+  },
+  "estado": "APROBADA_LABORATORIO",
+  "baseOrigen": "sinac_lab_test_jocelyn_20261204173140575",
+  "baseRestaurada": "sinac_lab_restore_jocelyn_20261204173140575",
+  "reservacionesRecuperadas": 3,
+  "reservacionesPosterioresAlRespaldoPerdidas": 1,
+  "incidente": "2026-12-04T17:32:06.092Z",
+  "servicioVerificado": "2026-12-04T17:32:09.373Z",
+  "rtoLaboratorioMs": 3281.65,
+  "antiguedadInicioRespaldoAlIncidenteMs": 2694,
+  "antiguedadUltimaReservaRecuperadaAlIncidenteMs": 2875,
+  "rpoNota": "Se observó pérdida de una reserva posterior al respaldo. Las antigüedades son indicadores del laboratorio; no garantizan RPO productivo ni representan recuperación a un instante exacto.",
+  "rtoNota": "Desde inicio de interrupción del servidor local hasta comprobar portal por HTTP, lectura y nueva reserva; excluye recuperación de infraestructura, descarga externa e interacción visual.",
+  "healthFallaControlada": {
+    "baseDetenida": 503,
+    "baseRecuperada": 200,
+    "alcance": "local; no es una alerta UptimeRobot"
+  },
+  "fin": "2026-12-04T17:32:13.615Z"
+}

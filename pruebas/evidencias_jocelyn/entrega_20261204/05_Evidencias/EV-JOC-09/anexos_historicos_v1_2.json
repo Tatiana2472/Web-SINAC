@@ -1,0 +1,9 @@
+{
+  "archivos": [
+    "corrida_incidente_local.json",
+    "duracion_postgresql.json",
+    "corrida_descarga.json",
+    "cierre_incidente.json"
+  ],
+  "alcance": "El monitor registra indisponibilidad observada, no la hora exacta de Stop o de disponibilidad funcional. La antigüedad del dato no es un punto de recuperación exacto. El intervalo nominal diario de 24 horas no garantiza RPO con el equipo apagado o Drive detenido."
+}

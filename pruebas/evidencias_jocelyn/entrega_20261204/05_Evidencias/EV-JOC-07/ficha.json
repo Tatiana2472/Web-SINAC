@@ -1,0 +1,15 @@
+{
+  "identificador": "EV-JOC-07",
+  "fecha": "04/12/2026; correo con hora visible 11:10 a. m.; zona horaria no visible en la captura.",
+  "ambiente": "Entorno público feature-iv-postgresql de Laravel Cloud y monitor HTTP de UptimeRobot cada cinco minutos.",
+  "responsable": "Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.",
+  "condicion_inicial": "Monitor activo, contacto de correo seleccionado y recepción de Test alert comprobada previamente.",
+  "pasos": [
+    "Jocelyn detuvo el entorno con Stop.",
+    "Comprobó el error HTTP en el portal.",
+    "Esperó el incidente DOWN y el correo automático, sin usar Test alert para esta caída."
+  ],
+  "resultado_esperado": "Detectar y notificar la indisponibilidad real.",
+  "resultado_obtenido": "Capturas muestran HTTP 404, monitor Abajo con un incidente y correo Monitor is DOWN de UptimeRobot. La usuaria identificó este mensaje como el recibido durante la caída.",
+  "estado": "Aprobada"
+}

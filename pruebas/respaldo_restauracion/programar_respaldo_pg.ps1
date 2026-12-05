@@ -7,6 +7,7 @@ param(
     [switch]$EjecutarAhora,
     [switch]$VerificarUltimoResultado,
     [string]$BaseLaboratorio = 'sinac_lab_test_v_entregable',
+    [string]$DestinoRespaldos = (Join-Path $env:USERPROFILE 'Respaldos_Laboratorio_SINAC_PG'),
     [string]$HoraDiaria = '02:00',
     [Nullable[datetime]]$DesdeFecha = $null
 )
@@ -16,7 +17,6 @@ $ErrorActionPreference = 'Stop'
 $PSScriptRootAbsolute = (Resolve-Path $PSScriptRoot).Path
 $ProyectoRoot = (Resolve-Path (Join-Path $PSScriptRootAbsolute '..\..')).Path
 $ScriptRespaldo = Join-Path $PSScriptRootAbsolute 'respaldo_postgresql.js'
-$DestinoRespaldos = 'C:\Users\tatia\Respaldos_Laboratorio_SINAC_PG'
 $DirectorioSecretos = Join-Path $env:LOCALAPPDATA 'SINAC\Secrets'
 $ArchivoPasswordPG = Join-Path $DirectorioSecretos 'postgres_password.dpapi'
 $ArchivoPassphrase = Join-Path $DirectorioSecretos 'backup_passphrase.dpapi'
@@ -444,7 +444,7 @@ try {
 
         $powershellExe = (Get-Command powershell.exe -ErrorAction Stop).Source
         $usuarioActual = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-        $argumentos = ('-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{0}" -EjecutarAhora -BaseLaboratorio "{1}"' -f $PSCommandPath, $BaseLaboratorio)
+        $argumentos = ('-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{0}" -EjecutarAhora -BaseLaboratorio "{1}" -DestinoRespaldos "{2}"' -f $PSCommandPath, $BaseLaboratorio, $DestinoRespaldos)
 
         $escUsuario = [Security.SecurityElement]::Escape($usuarioActual)
         $escComando = [Security.SecurityElement]::Escape($powershellExe)

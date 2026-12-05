@@ -1,0 +1,9 @@
+{
+  "archivos": [
+    "rechazo_hash_alterado.log",
+    "rechazo_clave_incorrecta.log",
+    "rechazo_destino_existente.log",
+    "resultado.json"
+  ],
+  "alcance": "Son casos negativos controlados; la salida 1 es el resultado esperado, no un respaldo fallido."
+}

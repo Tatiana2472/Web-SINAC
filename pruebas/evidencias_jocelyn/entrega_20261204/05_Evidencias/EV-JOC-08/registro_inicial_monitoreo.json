@@ -1,0 +1,16 @@
+{
+  "fecha": "2026-12-04",
+  "url": "https://web-sinac-feature-iv-postgresql-a0019e.laravel.cloud/",
+  "ejecucion": "Manual por Jocelyn; asistente sin acceso al correo ni a UptimeRobot",
+  "detencion": "Usuario confirmó Stop",
+  "caidaHTTP": "404 según captura",
+  "monitorDOWN": "Confirmado por captura, 1 incidente",
+  "correoDOWN": "Recibido según usuario; captura muestra 11:10 a.m.; no es el Test alert anterior",
+  "recuperacionLaravel": "Deployed, commit 4cd6369, duración visible 1m16s",
+  "portalRecuperado": "Usuario confirmó que funciona; captura del portal pendiente",
+  "monitorUP": "PENDIENTE",
+  "correoUP": "PENDIENTE",
+  "persistenciaReservaciones": "PENDIENTE: comparar registros previos",
+  "duracionTotalIncidente": "PENDIENTE: detalles del incidente",
+  "nota": "Los 1m16s corresponden al despliegue visible, no al RTO de restauración ni a toda la interrupción."
+}

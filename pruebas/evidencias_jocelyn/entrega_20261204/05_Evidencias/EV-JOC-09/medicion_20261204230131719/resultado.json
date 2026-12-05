@@ -1,0 +1,91 @@
+{
+  "inicio": "2026-12-04T23:01:31.721Z",
+  "alcance": "LABORATORIO_LOCAL_SINTETICO",
+  "copiaExternaVerificada": false,
+  "uptimeRobotConfigurado": false,
+  "pruebas": [
+    {
+      "prueba": "Creación y consulta de tres reservaciones ficticias mediante API",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Respaldo AES-256-GCM con hash y manifiesto transportable",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Paquete para Drive preparado con clave de laboratorio protegida localmente mediante DPAPI",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Rechazo de respaldo alterado y clave incorrecta antes de crear la base destino",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Restauración en una base nueva sin consultar la base de origen",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Portal y JavaScript disponibles por HTTP; API conserva datos y permite reservar tras restaurar",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Rechazo de restauración sobre base existente sin modificar reservaciones",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Health devuelve 503 ante caída local de PostgreSQL y 200 al recuperar la base",
+      "estado": "APROBADA"
+    }
+  ],
+  "puntoRecuperacion": {
+    "instanteUTC": "2026-12-04T23:01:47.268Z",
+    "bloqueoDesdeUTC": "2026-12-04T23:01:46.234Z",
+    "metodo": "Estado de la única tabla pública conservado sin escrituras durante el respaldo y hasta el punto certificado; equivalencia comprobada al restaurar.",
+    "noEsTimestampSnapshotPgDump": true,
+    "tablas": [
+      "reservaciones"
+    ],
+    "reservas": 3
+  },
+  "preparacionDrive": {
+    "session": "20261204230131719",
+    "uploadDir": "C:\\Users\\Admin\\OneDrive\\Documentos\\ChatGPT\\SINAC\\Web-SINAC\\output\\respaldos_drive\\20261204230131719",
+    "manifestName": "pg_sinac_2026-12-04T23-01-46-359Z.manifest.json",
+    "claveProtegidaDPAPI": true
+  },
+  "declaracionIncidente": {
+    "instanteUTC": "2026-12-04T23:01:53.238Z",
+    "accion": "Detener backend local y aislar base de origen por cambio de nombre",
+    "inicioRelojMonotonoMs": 21631.6663
+  },
+  "rpoLaboratorioMs": 5970,
+  "rpoNota": "Intervalo desde el estado recuperable certificado hasta la declaración de incidente; una reserva confirmada posterior queda fuera. No es RPO productivo ni objetivo de servicio.",
+  "verificacionFuncional": {
+    "instanteUTC": "2026-12-04T23:01:55.942Z",
+    "health": 200,
+    "reservasRecuperadasExactas": 3,
+    "reservaPosteriorAusente": true,
+    "portalHTTP": 200,
+    "archivosJavaScriptHTTP": 200,
+    "accesoSinToken": 401,
+    "nuevaReservaHTTP": 201,
+    "totalDespuesNuevaReserva": 4
+  },
+  "estado": "APROBADA_LABORATORIO",
+  "baseOrigen": "sinac_lab_test_jocelyn_20261204230131719",
+  "baseRestaurada": "sinac_lab_restore_jocelyn_20261204230131719",
+  "reservacionesRecuperadas": 3,
+  "reservacionesPosterioresAlRespaldoPerdidas": 1,
+  "incidente": "2026-12-04T23:01:53.238Z",
+  "servicioVerificado": "2026-12-04T23:01:55.942Z",
+  "rtoLaboratorioMs": 2703.67,
+  "antiguedadInicioRespaldoAlIncidenteMs": 6879,
+  "antiguedadUltimaReservaRecuperadaAlIncidenteMs": 7088,
+  "rtoNota": "Desde inicio de interrupción del servidor local hasta comprobar portal por HTTP, lectura y nueva reserva; excluye recuperación de infraestructura, descarga externa e interacción visual.",
+  "healthFallaControlada": {
+    "baseDetenida": 503,
+    "baseRecuperada": 200,
+    "alcance": "local; no es una alerta UptimeRobot"
+  },
+  "fin": "2026-12-04T23:02:00.242Z"
+}

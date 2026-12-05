@@ -1,0 +1,15 @@
+[2026-12-04T23:01:46.362Z] === INICIO DE RESPALDO DE POSTGRESQL 18.6 ===
+[2026-12-04T23:01:46.365Z] Modo de ejecución registrado: MANUAL BAJO DEMANDA
+[2026-12-04T23:01:46.365Z] Motor de base de datos: PostgreSQL 18.6 (pg_dump formato personalizado -Fc)
+[2026-12-04T23:01:46.365Z] Base de datos origen: sinac_lab_test_jocelyn_20261204230131719 (Host: 127.0.0.1:15432)
+[2026-12-04T23:01:46.365Z] Directorio configurado para la copia cifrada: C:\Users\Admin\OneDrive\Documentos\ChatGPT\SINAC\Web-SINAC\.sinac-lab\20261204230131719\respaldos
+[2026-12-04T23:01:46.365Z] Alcance: LABORATORIO LOCAL (no equivale a almacenamiento externo independiente ni a producción).
+[2026-12-04T23:01:46.598Z] Versión del servidor PostgreSQL verificada: 18.6
+[2026-12-04T23:01:46.598Z] Registros confirmados en tabla 'reservaciones' antes del respaldo: 3
+[2026-12-04T23:01:47.145Z] Volcado consistente pg_dump (-Fc) generado en 546.04 ms: pg_sinac_2026-12-04T23-01-46-359Z.dump
+[2026-12-04T23:01:47.180Z] Verificación de estructura con pg_restore --list: OK (6 objetos en catálogo)
+[2026-12-04T23:01:47.248Z] Método de cifrado: AES-256-GCM autenticado (scrypt KDF, salt=16B, iv=12B, tag=16B)
+[2026-12-04T23:01:47.248Z] Archivo cifrado guardado en la carpeta configurada: pg_sinac_2026-12-04T23-01-46-359Z.dump.enc
+[2026-12-04T23:01:47.248Z] Verificación post-escritura SHA-256: OK
+[2026-12-04T23:01:47.248Z] Tiempo técnico de respaldo, cifrado y verificación: 888.74 ms (0.8887 s)
+[2026-12-04T23:01:47.248Z] === RESPALDO DE POSTGRESQL COMPLETADO (CÓDIGO 0) ===

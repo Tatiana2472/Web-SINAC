@@ -1,0 +1,15 @@
+{
+  "identificador": "EV-JOC-10",
+  "fecha": "04/12/2026, pendiente al corte de este anexo.",
+  "ambiente": "Ambiente final por confirmar con Tatiana y Camila; no se ha ejecutado esta prueba.",
+  "responsable": "Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.",
+  "condicion_inicial": "Los scripts y claves actuales corresponden al laboratorio sintético, no al origen final.",
+  "pasos": [
+    "Confirmar origen PostgreSQL definitivo y custodios con el equipo.",
+    "Acordar RPO/RTO y acceso de respaldo; usar variables sin exponer secretos.",
+    "Ejecutar respaldo y copia externa desde ese origen, restaurar separado y comprobar servicio, datos e incidente completo."
+  ],
+  "resultado_esperado": "Demostrar continuidad del ambiente que quedará operando y registrar la aceptación de límites.",
+  "resultado_obtenido": "No ejecutado. No hay respaldo ni restauración del origen final acreditados en estas fichas. Los objetivos operativos y la custodia para pérdida total del equipo tampoco están aprobados.",
+  "estado": "Pendiente"
+}

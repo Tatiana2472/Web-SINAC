@@ -1,0 +1,15 @@
+{
+  "identificador": "EV-JOC-08",
+  "fecha": "04/12/2026. UptimeRobot: inicio 11:10:38 y resolución 11:15:41, GMT-6.",
+  "ambiente": "Mismo entorno público de EV-JOC-07; despliegue mostrado 4cd6369.",
+  "responsable": "Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.",
+  "condicion_inicial": "Entorno detenido y alerta DOWN recibida.",
+  "pasos": [
+    "Volver a iniciar el entorno y comprobar el despliegue.",
+    "Comprobar el portal y el incidente Resuelto en UptimeRobot.",
+    "Conservar el correo UP automático y los datos de inicio, final y duración del monitor."
+  ],
+  "resultado_esperado": "Portal funcional, estado UP, registro del incidente cerrado y notificación de recuperación.",
+  "resultado_obtenido": "Despliegue Deployed, commit 4cd6369; portal operativo confirmado por Jocelyn. Captura del incidente Resuelto: 11:10:38 a 11:15:41 GMT-6, duración 303 s. Correo Monitor is UP recibido de UptimeRobot, con hora visible 11:15 a. m.",
+  "estado": "Aprobada"
+}

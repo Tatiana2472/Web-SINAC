@@ -1,0 +1,50 @@
+CONTINUIDAD Y RECUPERACIÓN — JOCELYN
+Corte de evidencia: 04/12/2026. Base de trabajo: 9942cf2.
+Rama: codex/jocelyn-continuidad-recuperacion. No integra main ni despliega Laravel Cloud.
+
+ALCANCE
+Los scripts de respaldo/restauración solo permiten PostgreSQL local en 127.0.0.1:15432,
+bases sinac_lab_test_* y destinos nuevos sinac_lab_restore_*. No utilizan producción.
+Los respaldos se cifran con AES-256-GCM y se verifican mediante SHA-256.
+Las claves, datos de clústeres, respaldos y archivos de configuración privados no se publican.
+
+REPRODUCIR EL ENSAYO AISLADO (WINDOWS)
+Requisitos: Node.js y dependencias del proyecto, PostgreSQL 18 instalado y puerto 15432 libre.
+1. npm ci
+2. npm run build
+3. node pruebas/respaldo_restauracion/medir_rpo_rto_jocelyn.mjs --execute --prepare-drive
+El script crea un clúster y datos sintéticos nuevos, ejecuta respaldo y restauración,
+verifica HTTP/API y detiene sus procesos. Conserva archivos privados en .sinac-lab.
+--prepare-drive protege la clave para la cuenta Windows mediante DPAPI y prepara tres
+archivos para subir; no realiza una subida remota por sí mismo.
+
+AUTOMATIZACIÓN Y DRIVE
+registrar_respaldo_jocelyn.ps1 -Sesion ID -HoraDiaria 02:00 registra la tarea de laboratorio.
+Requiere sesión Windows abierta y equipo disponible. No sobrescribe una tarea existente.
+respaldo_automatico_jocelyn.mjs usa la sesión preparada y sus secretos DPAPI locales.
+La copia a Drive es opcional: requiere configuración privada drive_sync_config.json en
+.sinac-lab/ID, con enabled=true y destination indicando la carpeta ya disponible de Drive.
+Solo copia el archivo cifrado, su SHA-256 y manifiesto; verificar por separado la subida.
+restaurar_drive_jocelyn.mjs permite verificar/restaurar una copia descargada de esa sesión.
+Los secretos DPAPI de otro equipo no son portables; no se adjuntan al repositorio.
+
+RESULTADOS CONSERVADOS
+pruebas/evidencias_jocelyn/entrega_20261204 contiene diez fichas de nueve campos:
+nueve Aprobadas en laboratorio/staging y una Pendiente para el origen definitivo.
+RPO observado de laboratorio: 5,970 s; RTO observado local: 2,70367 s (2,704 s redondeado).
+Se recuperaron 3/3 reservas, una posterior quedó fuera y una nueva se creó correctamente.
+Excluye descarga externa, reconstrucción del equipo e interacción visual en navegador.
+UptimeRobot en staging: correos DOWN/UP e incidente resuelto de 303 s; no es RTO de restore.
+
+PENDIENTES DE INTEGRACIÓN
+server/index.js añade /health con SELECT 1: HTTP 200 y database="up"; ante fallo, 503
+y database="down". server/db.js maneja errores de conexiones inactivas sin cerrar HTTP.
+Las pruebas de Tatiana publicadas en 6e58549 esperan database="ok". Acordar el contrato
+y ajustar ambos conjuntos de pruebas antes de fusionar; esta rama no modifica su runner.
+No se han fusionado sus cambios ni se ha cambiado main o el despliegue público.
+
+PENDIENTES OPERATIVOS
+Ensayo desde el origen final autorizado, objetivos RPO/RTO aceptados, retención,
+tres días de respaldos automáticos consecutivos y custodia independiente de claves.
+Las cuentas personales de Drive/UptimeRobot no constituyen transferencia institucional.
+El informe Word y su paquete de entrega se comparten por separado; output permanece local.

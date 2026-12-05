@@ -1,0 +1,9 @@
+identificador: EV-JOC-09
+fecha: 04/12/2026, ejecución de 23:01:31.721Z a 23:02:00.242Z
+ambiente: Laboratorio local sintético, PostgreSQL 18.6; backend conectado a una base restaurada nueva
+responsable: Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.
+condicion_inicial: Tres reservas confirmadas. Escrituras bloqueadas durante respaldo y hasta certificar el estado recuperable; infraestructura local disponible.
+pasos: ['Crear tres reservas por API y respaldar con escrituras bloqueadas', 'Certificar el estado recuperable a las 23:01:47.268Z, liberar escrituras y crear otra reserva', 'Declarar incidente a las 23:01:53.238Z; detener backend y aislar origen', 'Restaurar base nueva; comprobar tres reservas exactas, ausencia de la posterior, portal HTTP y nueva reserva', 'Registrar verificación funcional a las 23:01:55.942Z']
+resultado_esperado: Recuperar las reservas del respaldo y medir RPO/RTO del ensayo con marcas verificables.
+resultado_obtenido: RPO observado 5,970 s; RTO observado 2,70367 s (2,704 s redondeado). Recuperadas 3/3; una posterior ausente; portal y JavaScript HTTP 200; nueva reserva HTTP 201. Excluye descarga externa, reconstrucción del equipo y revisión visual. No es medición productiva.
+estado: Aprobada

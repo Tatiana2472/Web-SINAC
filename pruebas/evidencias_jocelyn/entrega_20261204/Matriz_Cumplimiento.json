@@ -1,0 +1,262 @@
+{
+  "version": "5.1",
+  "fecha": "2026-12-04",
+  "unidad": "registros de control; no conteo de pruebas únicas",
+  "conteos": {
+    "Aprobada": 9,
+    "Pendiente": 15,
+    "Parcial": 1
+  },
+  "registros": [
+    {
+      "codigo": "EV-JOC-01",
+      "criterio": "Respaldo cifrado nuevo, íntegro y con datos de procedencia.",
+      "ambiente": "Laboratorio local, PostgreSQL 18.6 en 127.0.0.1:15432; datos ficticios.",
+      "responsable": "Jocelyn Carballo Castillo",
+      "estado": "Aprobada",
+      "evidencia": "05_Evidencias/EV-JOC-01/ficha.json",
+      "resultado": "Código de salida 0; 3 registros y 6 objetos de catálogo; archivo cifrado de 4246 bytes. Verificación SHA-256 correcta.",
+      "accion_pendiente": "Ensayo final separado en EV-JOC-10"
+    },
+    {
+      "codigo": "EV-JOC-02",
+      "criterio": "Rechazar las tres situaciones sin sobrescribir registros.",
+      "ambiente": "Laboratorio local; destinos nuevos sin datos reales.",
+      "responsable": "Jocelyn Carballo Castillo",
+      "estado": "Aprobada",
+      "evidencia": "05_Evidencias/EV-JOC-02/ficha.json",
+      "resultado": "Las tres entradas fueron rechazadas con salida 1 por el motivo esperado. Archivo alterado y clave incorrecta no crearon la base destino. La base existente conservó cuatro registros tras el rechazo.",
+      "accion_pendiente": "Ensayo final separado en EV-JOC-10"
+    },
+    {
+      "codigo": "EV-JOC-03",
+      "criterio": "Recuperar los datos del respaldo y volver a operar sin consultar la base original.",
+      "ambiente": "Aplicación local conectada a una base restaurada nueva; infraestructura de laboratorio existente.",
+      "responsable": "Jocelyn Carballo Castillo",
+      "estado": "Aprobada",
+      "evidencia": "05_Evidencias/EV-JOC-03/ficha.json",
+      "resultado": "Tres reservas recuperadas con todos sus campos; cero duplicados y faltantes respecto al respaldo. HTTP y nueva reserva correctos. La cuarta reserva posterior al respaldo no se recuperó, como se esperaba.",
+      "accion_pendiente": "Ensayo final separado en EV-JOC-10"
+    },
+    {
+      "codigo": "EV-JOC-04",
+      "criterio": "Copia descargada idéntica; restauración y funcionamiento comprobados.",
+      "ambiente": "Copia externa en Drive personal y restauración en PostgreSQL local separado; datos ficticios.",
+      "responsable": "Jocelyn Carballo Castillo",
+      "estado": "Aprobada",
+      "evidencia": "05_Evidencias/EV-JOC-04/ficha.json",
+      "resultado": "Cinco comprobaciones aprobadas. Los tres hashes coinciden; se recuperaron 3 reservas idénticas y se creó otra. Verificación y recuperación local: 4.02922 s.",
+      "accion_pendiente": "Ensayo final separado en EV-JOC-10"
+    },
+    {
+      "codigo": "EV-JOC-05",
+      "criterio": "Ejecución por horario, salida 0 y nuevo respaldo cifrado íntegro.",
+      "ambiente": "Windows del equipo de Jocelyn; base sintética local.",
+      "responsable": "Jocelyn Carballo Castillo",
+      "estado": "Aprobada",
+      "evidencia": "05_Evidencias/EV-JOC-05/ficha.json",
+      "resultado": "Windows registró la ejecución a las 11:52:46 y resultado 0. El ejecutor terminó con código 0; produjo un respaldo nuevo de cuatro reservas con hash correcto.",
+      "accion_pendiente": "Ensayo final separado en EV-JOC-10"
+    },
+    {
+      "codigo": "EV-JOC-06",
+      "criterio": "Respaldo generado por horario, íntegro y subido a Drive sin intervención manual en la copia.",
+      "ambiente": "Programador de tareas de Windows, PostgreSQL local sintético y Google Drive para escritorio.",
+      "responsable": "Jocelyn Carballo Castillo",
+      "estado": "Aprobada",
+      "evidencia": "05_Evidencias/EV-JOC-06/ficha.json",
+      "resultado": "Windows ejecutó la tarea a las 16:38:05 con resultado 0. El ejecutor registró código 0, cuatro reservas, archivo nuevo y hash correcto. Drive confirmó los tres archivos de 22-38-17-338Z como Sincronizados y estado Actualizado. La tarea diaria se conservó.",
+      "accion_pendiente": "Ensayo final separado en EV-JOC-10"
+    },
+    {
+      "codigo": "EV-JOC-07",
+      "criterio": "Detectar y notificar la indisponibilidad real.",
+      "ambiente": "Entorno público feature-iv-postgresql de Laravel Cloud y monitor HTTP de UptimeRobot cada cinco minutos.",
+      "responsable": "Jocelyn Carballo Castillo",
+      "estado": "Aprobada",
+      "evidencia": "05_Evidencias/EV-JOC-07/ficha.json",
+      "resultado": "Capturas muestran HTTP 404, monitor Abajo con un incidente y correo Monitor is DOWN de UptimeRobot. La usuaria identificó este mensaje como el recibido durante la caída.",
+      "accion_pendiente": "Ensayo final separado en EV-JOC-10"
+    },
+    {
+      "codigo": "EV-JOC-08",
+      "criterio": "Portal funcional, estado UP, registro del incidente cerrado y notificación de recuperación.",
+      "ambiente": "Mismo entorno público de EV-JOC-07; despliegue mostrado 4cd6369.",
+      "responsable": "Jocelyn Carballo Castillo",
+      "estado": "Aprobada",
+      "evidencia": "05_Evidencias/EV-JOC-08/ficha.json",
+      "resultado": "Despliegue Deployed, commit 4cd6369; portal operativo confirmado por Jocelyn. Captura del incidente Resuelto: 11:10:38 a 11:15:41 GMT-6, duración 303 s. Correo Monitor is UP recibido de UptimeRobot, con hora visible 11:15 a. m.",
+      "accion_pendiente": "Ensayo final separado en EV-JOC-10"
+    },
+    {
+      "codigo": "EV-JOC-09",
+      "criterio": "Recuperar las reservas del respaldo y medir RPO/RTO del ensayo con marcas verificables.",
+      "ambiente": "Laboratorio local sintético, PostgreSQL 18.6; backend conectado a una base restaurada nueva",
+      "responsable": "Jocelyn Carballo Castillo",
+      "estado": "Aprobada",
+      "evidencia": "05_Evidencias/EV-JOC-09/ficha.json",
+      "resultado": "RPO observado 5,970 s; RTO observado 2,70367 s (2,704 s redondeado). Recuperadas 3/3; una posterior ausente; portal y JavaScript HTTP 200; nueva reserva HTTP 201. Excluye descarga externa, reconstrucción del equipo y revisión visual. No es medición productiva.",
+      "accion_pendiente": "Ensayo final separado en EV-JOC-10"
+    },
+    {
+      "codigo": "EV-JOC-10",
+      "criterio": "Demostrar continuidad del ambiente que quedará operando y registrar la aceptación de límites.",
+      "ambiente": "Ambiente final por confirmar con Tatiana y Camila; no se ha ejecutado esta prueba.",
+      "responsable": "Jocelyn Carballo Castillo",
+      "estado": "Pendiente",
+      "evidencia": "05_Evidencias/EV-JOC-10/ficha.json",
+      "resultado": "No ejecutado. No hay respaldo ni restauración del origen final acreditados en estas fichas. Los objetivos operativos y la custodia para pérdida total del equipo tampoco están aprobados.",
+      "accion_pendiente": "Confirmar fuente final, permisos, metas y custodia; ejecutar respaldo y restauración aislada con validación funcional"
+    },
+    {
+      "codigo": "PROD-01",
+      "criterio": "Persistencia tras redeploy en ambiente definitivo",
+      "ambiente": "Ambiente definitivo / transferencia",
+      "responsable": "Camila y Tatiana",
+      "estado": "Pendiente",
+      "evidencia": "Pendiente; contexto en 01_Informe y EV-JOC-10",
+      "resultado": "No verificada por este bloque; staging histórico no sustituye producción.",
+      "accion_pendiente": "Persistencia tras redeploy en ambiente definitivo"
+    },
+    {
+      "codigo": "PROD-02",
+      "criterio": "Migración productiva y fuente SQLite autorizada",
+      "ambiente": "Ambiente definitivo / transferencia",
+      "responsable": "Camila Chaves Rojas",
+      "estado": "Pendiente",
+      "evidencia": "Pendiente; contexto en 01_Informe y EV-JOC-10",
+      "resultado": "Falta confirmación documental de origen, autorización, corte y resultados finales.",
+      "accion_pendiente": "Migración productiva y fuente SQLite autorizada"
+    },
+    {
+      "codigo": "PROD-03",
+      "criterio": "RTO integral del ambiente definitivo",
+      "ambiente": "Ambiente definitivo / transferencia",
+      "responsable": "Jocelyn Carballo Castillo",
+      "estado": "Pendiente",
+      "evidencia": "Pendiente; contexto en 01_Informe y EV-JOC-10",
+      "resultado": "Laboratorio aprobado en EV-JOC-09; pendiente escenario final de EV-JOC-10.",
+      "accion_pendiente": "RTO integral del ambiente definitivo"
+    },
+    {
+      "codigo": "PROD-04",
+      "criterio": "RPO del ambiente definitivo y objetivos aceptados",
+      "ambiente": "Ambiente definitivo / transferencia",
+      "responsable": "Jocelyn Carballo Castillo",
+      "estado": "Pendiente",
+      "evidencia": "Pendiente; contexto en 01_Informe y EV-JOC-10",
+      "resultado": "RPO observado local de 5,970 s; no equivale a objetivo o garantía final.",
+      "accion_pendiente": "RPO del ambiente definitivo y objetivos aceptados"
+    },
+    {
+      "codigo": "PROD-05",
+      "criterio": "Monitoreo de URL definitiva",
+      "ambiente": "Ambiente definitivo / transferencia",
+      "responsable": "Jocelyn Carballo Castillo",
+      "estado": "Parcial",
+      "evidencia": "Pendiente; contexto en 01_Informe y EV-JOC-10",
+      "resultado": "Alerta DOWN/UP de staging aprobada EV-JOC-07/08; confirmar URL definitiva y repetir si cambia.",
+      "accion_pendiente": "Monitoreo de URL definitiva"
+    },
+    {
+      "codigo": "PROD-06",
+      "criterio": "Carga sobre URL final y capacidad",
+      "ambiente": "Ambiente definitivo / transferencia",
+      "responsable": "Royner Gutierrez Ugalde",
+      "estado": "Pendiente",
+      "evidencia": "Pendiente; contexto en 01_Informe y EV-JOC-10",
+      "resultado": "Muestras históricas locales no acreditan capacidad final.",
+      "accion_pendiente": "Carga sobre URL final y capacidad"
+    },
+    {
+      "codigo": "SEC-01",
+      "criterio": "Auditoría actual y correcciones de dependencias",
+      "ambiente": "Ambiente definitivo / transferencia",
+      "responsable": "Royner Gutierrez Ugalde",
+      "estado": "Pendiente",
+      "evidencia": "Pendiente; contexto en 01_Informe y EV-JOC-10",
+      "resultado": "Tatiana informó cero vulnerabilidades en su laboratorio (commit 6e58549); falta adjuntar reporte verificable del lockfile final.",
+      "accion_pendiente": "Auditoría actual y correcciones de dependencias"
+    },
+    {
+      "codigo": "SEC-02",
+      "criterio": "Controles de acceso, secretos y puertos finales",
+      "ambiente": "Ambiente definitivo / transferencia",
+      "responsable": "Royner Gutierrez Ugalde",
+      "estado": "Pendiente",
+      "evidencia": "Pendiente; contexto en 01_Informe y EV-JOC-10",
+      "resultado": "No se vuelven a ejecutar ni se certifican en esta actualización.",
+      "accion_pendiente": "Controles de acceso, secretos y puertos finales"
+    },
+    {
+      "codigo": "SEC-03",
+      "criterio": "HTTPS y redirección en entorno definitivo",
+      "ambiente": "Ambiente definitivo / transferencia",
+      "responsable": "Royner Gutierrez Ugalde",
+      "estado": "Pendiente",
+      "evidencia": "Pendiente; contexto en 01_Informe y EV-JOC-10",
+      "resultado": "Las capturas del IV/E corresponden a staging y fechas históricas.",
+      "accion_pendiente": "HTTPS y redirección en entorno definitivo"
+    },
+    {
+      "codigo": "SEC-04",
+      "criterio": "Historial Git y rotación si corresponde",
+      "ambiente": "Ambiente definitivo / transferencia",
+      "responsable": "Royner y Tatiana",
+      "estado": "Pendiente",
+      "evidencia": "Pendiente; contexto en 01_Informe y EV-JOC-10",
+      "resultado": "Sin informe de auditoría final aportado.",
+      "accion_pendiente": "Historial Git y rotación si corresponde"
+    },
+    {
+      "codigo": "TRF-01",
+      "criterio": "Capacitación y acta de aceptación firmada",
+      "ambiente": "Ambiente definitivo / transferencia",
+      "responsable": "Tatiana, equipo y contraparte",
+      "estado": "Pendiente",
+      "evidencia": "Pendiente; contexto en 01_Informe y EV-JOC-10",
+      "resultado": "Se incluye borrador sin aceptación ni firmas; acta de continuidad inicial es distinta.",
+      "accion_pendiente": "Capacitación y acta de aceptación firmada"
+    },
+    {
+      "codigo": "TRF-02",
+      "criterio": "Titularidad, MFA y custodios institucionales",
+      "ambiente": "Ambiente definitivo / transferencia",
+      "responsable": "Tatiana, equipo y contraparte",
+      "estado": "Pendiente",
+      "evidencia": "Pendiente; contexto en 01_Informe y EV-JOC-10",
+      "resultado": "Drive y UptimeRobot usados son personales de Jocelyn; no transferencia institucional.",
+      "accion_pendiente": "Titularidad, MFA y custodios institucionales"
+    },
+    {
+      "codigo": "CST-01",
+      "criterio": "Costos reales y financiamiento",
+      "ambiente": "Ambiente definitivo / transferencia",
+      "responsable": "Equipo y contraparte",
+      "estado": "Pendiente",
+      "evidencia": "Pendiente; contexto en 01_Informe y EV-JOC-10",
+      "resultado": "Precios históricos referenciales; falta factura y compromiso.",
+      "accion_pendiente": "Costos reales y financiamiento"
+    },
+    {
+      "codigo": "OPS-01",
+      "criterio": "Retención y tres respaldos automáticos consecutivos",
+      "ambiente": "Ambiente definitivo / transferencia",
+      "responsable": "Jocelyn y contraparte",
+      "estado": "Pendiente",
+      "evidencia": "Pendiente; contexto en 01_Informe y EV-JOC-10",
+      "resultado": "Se comprobaron disparos por horario; no tres días consecutivos ni política de retención aprobada.",
+      "accion_pendiente": "Retención y tres respaldos automáticos consecutivos"
+    },
+    {
+      "codigo": "OPS-02",
+      "criterio": "Recuperación de clave ante pérdida total del equipo",
+      "ambiente": "Ambiente definitivo / transferencia",
+      "responsable": "Jocelyn y custodio por designar",
+      "estado": "Pendiente",
+      "evidencia": "Pendiente; contexto en 01_Informe y EV-JOC-10",
+      "resultado": "DPAPI está ligada a cuenta/equipo; falta custodia independiente y prueba de recuperación.",
+      "accion_pendiente": "Recuperación de clave ante pérdida total del equipo"
+    }
+  ]
+}

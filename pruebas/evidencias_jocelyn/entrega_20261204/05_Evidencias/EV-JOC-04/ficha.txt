@@ -1,0 +1,23 @@
+EV-JOC-04 Recuperación de la copia descargada de Drive
+
+Identificador: EV-JOC-04
+
+Fecha: 04/12/2026 11:39:53.534 UTC-06:00 a 04/12/2026 11:39:59.396 UTC-06:00
+
+Ambiente: Copia externa en Drive personal y restauración en PostgreSQL local separado; datos ficticios.
+
+Responsable: Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.
+
+Condición inicial: Tres archivos subidos manualmente a Respaldos_Externos_WebSINAC_Jocelyn y descargados por Jocelyn.
+
+Pasos: 1. Leer los archivos de Downloads\Recuperacion_Drive_Jocelyn.; 2. Comparar SHA-256 de los tres archivos con los originales.; 3. Descifrar, restaurar en base nueva y verificar datos, portal y nueva reserva.
+
+Resultado esperado: Copia descargada idéntica; restauración y funcionamiento comprobados.
+
+Resultado obtenido: Cinco comprobaciones aprobadas. Los tres hashes coinciden; se recuperaron 3 reservas idénticas y se creó otra. Verificación y recuperación local: 4.02922 s.
+
+Estado: Aprobada
+
+Alcance y límites: El tiempo excluye subida, descarga y declaración de incidente; no se presenta como RTO integral.
+
+Anexos: resultado.json, restauracion_descarga.log, resultado_restauracion_pg.json, servidor_recuperado.log, 01_archivos_en_google_drive.png

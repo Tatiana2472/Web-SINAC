@@ -66,6 +66,12 @@ export const pool = new Pool({
   idleTimeoutMillis: 30000,
 });
 
+// Una desconexión de un cliente inactivo no debe cerrar el proceso HTTP.
+// /health podrá informar 503 y volver a 200 cuando PostgreSQL se recupere.
+pool.on('error', (error) => {
+  console.error('[DB] Conexión inactiva interrumpida:', error.code || 'CONNECTION_ERROR');
+});
+
 // Verificar conexion con la base de datos
 export async function verificarConexion() {
   try {

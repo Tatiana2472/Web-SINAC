@@ -1,0 +1,15 @@
+{
+  "identificador": "EV-JOC-02",
+  "fecha": "04/12/2026, corrida de laboratorio 20261204173140575.",
+  "ambiente": "Laboratorio local; destinos nuevos sin datos reales.",
+  "responsable": "Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.",
+  "condicion_inicial": "Respaldo válido de EV-JOC-01 y copia de ensayo que puede alterarse.",
+  "pasos": [
+    "Alterar un byte y ejecutar la restauración.",
+    "Repetir con una clave incorrecta.",
+    "Intentar restaurar sobre un destino existente y comprobar que conserva sus datos."
+  ],
+  "resultado_esperado": "Rechazar las tres situaciones sin sobrescribir registros.",
+  "resultado_obtenido": "Las tres entradas fueron rechazadas con salida 1 por el motivo esperado. Archivo alterado y clave incorrecta no crearon la base destino. La base existente conservó cuatro registros tras el rechazo.",
+  "estado": "Aprobada"
+}

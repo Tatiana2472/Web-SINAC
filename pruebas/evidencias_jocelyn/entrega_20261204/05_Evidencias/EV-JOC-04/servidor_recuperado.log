@@ -1,0 +1,5 @@
+[DB] Conexion PostgreSQL verificada: sinac_lab_restore_drive_20261204173952822
+[DB] Tabla reservaciones verificada.
+Servidor SINAC escuchando en el puerto 61779
+[DB] PostgreSQL configurado correctamente.
+[API] Reservacion registrada en PostgreSQL: SINAC-f19e486a-3a95-44a4-87f8-d92d7e80d9bb

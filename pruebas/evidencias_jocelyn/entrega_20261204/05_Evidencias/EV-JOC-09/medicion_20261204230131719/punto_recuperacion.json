@@ -1,0 +1,10 @@
+{
+  "instanteUTC": "2026-12-04T23:01:47.268Z",
+  "bloqueoDesdeUTC": "2026-12-04T23:01:46.234Z",
+  "metodo": "Estado de la única tabla pública conservado sin escrituras durante el respaldo y hasta el punto certificado; equivalencia comprobada al restaurar.",
+  "noEsTimestampSnapshotPgDump": true,
+  "tablas": [
+    "reservaciones"
+  ],
+  "reservas": 3
+}

@@ -1,0 +1,1 @@
+La medición nueva reemplaza el estado Parcial de EV-JOC-09 de la versión 1.2. Los registros anteriores se conservan como historial; no deben combinarse sus tiempos con esta corrida. Fuente vigente: medicion_20261204230131719/resultado.json.

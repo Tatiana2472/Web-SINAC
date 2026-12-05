@@ -1,0 +1,25 @@
+{
+  "identificador": "EV-JOC-09-RPO-RTO-20261204230131719",
+  "fecha": "2026-12-04",
+  "ambiente": "Laboratorio local PostgreSQL 18, 127.0.0.1:15432, bases sintéticas separadas",
+  "responsable": "Jocelyn; ejecución técnica asistida por Codex",
+  "condicionInicial": "Clúster nuevo sin datos productivos; backend y compilación local disponibles",
+  "pasos": [
+    "Crear tres reservas y consultar PostgreSQL mediante API",
+    "Bloquear escrituras y generar respaldo AES-256-GCM con SHA-256",
+    "Registrar punto recuperable todavía sin escrituras",
+    "Crear cuarta reserva y declarar incidente",
+    "Detener backend, aislar origen y restaurar en base nueva",
+    "Verificar portal HTTP, datos exactos y nueva reservación; registrar fin"
+  ],
+  "resultadoEsperado": "Recuperar tres reservas, excluir la posterior y poder reservar; medir intervalos con evidencia",
+  "resultadoObtenido": {
+    "rpoMs": 5970,
+    "rtoMs": 2703.67,
+    "reservasRecuperadas": 3,
+    "reservasPosterioresNoRecuperadas": 1,
+    "nuevaReservaHTTP": 201,
+    "nota": "Medición exclusiva de laboratorio; límites detallados en Informe_RPO_RTO.txt"
+  },
+  "estado": "Aprobada"
+}

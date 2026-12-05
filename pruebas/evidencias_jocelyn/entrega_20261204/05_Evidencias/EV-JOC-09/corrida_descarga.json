@@ -1,0 +1,54 @@
+{
+  "inicio": "2026-12-04T17:39:53.534Z",
+  "sesionPreparacion": "20261204173140575",
+  "alcance": "RESTAURACION_POSTGRESQL_LOCAL_DESDE_ARCHIVOS_DESCARGADOS",
+  "procedencia": "Carpeta indicada por el usuario; acompañar con capturas de subida y descarga de Google Drive",
+  "baseDestino": "sinac_lab_restore_drive_20261204173952822",
+  "carpetaDescargada": "C:\\Users\\Admin\\Downloads\\Recuperacion_Drive_Jocelyn",
+  "pruebas": [
+    {
+      "prueba": "Los tres archivos descargados coinciden byte a byte por SHA-256 con los originales",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Descifrado AES-256-GCM y restauración transaccional en una base nueva",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Todos los campos de las tres reservaciones coinciden con la referencia anterior al respaldo",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Portal, JavaScript y salud de PostgreSQL disponibles por HTTP después de restaurar",
+      "estado": "APROBADA"
+    },
+    {
+      "prueba": "Creación y consulta de una nueva reservación sintética después de recuperar",
+      "estado": "APROBADA"
+    }
+  ],
+  "hashes": {
+    "pg_sinac_2026-12-04T17-32-03-398Z.dump.enc": {
+      "original": "0f6f96911b9b54cdf11a990b34d53f66c02fa5a2ce6eaaa8b144bb9a028cc5b8",
+      "descargado": "0f6f96911b9b54cdf11a990b34d53f66c02fa5a2ce6eaaa8b144bb9a028cc5b8"
+    },
+    "pg_sinac_2026-12-04T17-32-03-398Z.sha256": {
+      "original": "fa7bd77e37e37a53852aa774c214da8b3de5e06213687ea4afeb2552c5416d2a",
+      "descargado": "fa7bd77e37e37a53852aa774c214da8b3de5e06213687ea4afeb2552c5416d2a"
+    },
+    "pg_sinac_2026-12-04T17-32-03-398Z.manifest.json": {
+      "original": "f316705cd488f7d1199ab1bc40b696650ac430a5cc303711b1f7dd5cdc3bf276",
+      "descargado": "f316705cd488f7d1199ab1bc40b696650ac430a5cc303711b1f7dd5cdc3bf276"
+    }
+  },
+  "reservacionesRecuperadas": 3,
+  "codigosRecuperados": [
+    "SINAC-276af7e3-28c0-4695-8ad2-2ec1d0bde6b4",
+    "SINAC-82e79c1e-3c2b-46e6-bf27-a5e61302be31",
+    "SINAC-49a97096-db0b-4648-ab7a-4ac7a5c0eb50"
+  ],
+  "estado": "APROBADA_RECUPERACION_ARCHIVOS_DESCARGADOS",
+  "tiempoVerificacionYRecuperacionLocalMs": 4029.22,
+  "limites": "Incluye hashes, inicio del clúster, restauración y pruebas HTTP; excluye subida/descarga, infraestructura productiva y revisión visual del portal. No demuestra RPO/RTO productivo.",
+  "fin": "2026-12-04T17:39:59.396Z"
+}

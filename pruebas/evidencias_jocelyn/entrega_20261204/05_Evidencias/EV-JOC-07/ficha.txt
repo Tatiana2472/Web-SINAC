@@ -1,0 +1,23 @@
+EV-JOC-07 Falla pública y correo DOWN automático
+
+Identificador: EV-JOC-07
+
+Fecha: 04/12/2026; correo con hora visible 11:10 a. m.; zona horaria no visible en la captura.
+
+Ambiente: Entorno público feature-iv-postgresql de Laravel Cloud y monitor HTTP de UptimeRobot cada cinco minutos.
+
+Responsable: Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.
+
+Condición inicial: Monitor activo, contacto de correo seleccionado y recepción de Test alert comprobada previamente.
+
+Pasos: 1. Jocelyn detuvo el entorno con Stop.; 2. Comprobó el error HTTP en el portal.; 3. Esperó el incidente DOWN y el correo automático, sin usar Test alert para esta caída.
+
+Resultado esperado: Detectar y notificar la indisponibilidad real.
+
+Resultado obtenido: Capturas muestran HTTP 404, monitor Abajo con un incidente y correo Monitor is DOWN de UptimeRobot. La usuaria identificó este mensaje como el recibido durante la caída.
+
+Estado: Aprobada
+
+Alcance y límites: La prueba acredita detección externa de indisponibilidad HTTP. No demuestra detección de una falla exclusiva de PostgreSQL.
+
+Anexos: 01_monitor_DOWN.png, 02_portal_HTTP_404.png, 03_correo_DOWN_1110.png

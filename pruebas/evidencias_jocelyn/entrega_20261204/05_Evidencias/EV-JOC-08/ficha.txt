@@ -1,0 +1,22 @@
+EV-JOC-08 Recuperación pública y cierre del incidente
+
+Identificador: EV-JOC-08
+
+Fecha: 04/12/2026. UptimeRobot: inicio 11:10:38 y resolución 11:15:41, GMT-6.
+
+Ambiente: Mismo entorno público de EV-JOC-07; despliegue mostrado 4cd6369.
+
+Responsable: Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.
+
+Condición inicial: Entorno detenido y alerta DOWN recibida.
+
+Pasos: 1) Volver a iniciar el entorno y comprobar el despliegue. 2) Comprobar el portal y el incidente Resuelto en UptimeRobot. 3) Conservar el correo UP automático y los datos de inicio, final y duración del monitor.
+
+Resultado esperado: Portal funcional, estado UP, registro del incidente cerrado y notificación de recuperación.
+
+Resultado obtenido: Despliegue Deployed, commit 4cd6369; portal operativo confirmado por Jocelyn. Captura del incidente Resuelto: 11:10:38 a 11:15:41 GMT-6, duración 303 s. Correo Monitor is UP recibido de UptimeRobot, con hora visible 11:15 a. m.
+
+Estado: Aprobada
+
+Alcance y límites: Aprobada para recuperación de disponibilidad HTTP y notificaciones del entorno mostrado. La persistencia de reservaciones sigue no verificada y queda fuera de esta ficha. Los 303 s del monitor y los 1 min 16 s de despliegue no equivalen al RTO de restauración.
+Anexos: despliegue_recuperado.png, registro_inicial_monitoreo.json, 05_incidente_resuelto_5m03s.png, 06_correo_UP_1115.png, cierre_incidente.json

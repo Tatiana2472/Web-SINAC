@@ -1,0 +1,18 @@
+{
+  "fecha": "2026-12-04",
+  "fuente": "Verificación directa en la aplicación Google Drive para escritorio",
+  "causa": "Mi portátil tenía seleccionada Documentos completa, 3.1 GB",
+  "cambio": "Se desmarcó Sincronizar con Google Drive para Documentos y se guardó",
+  "carpetasLocalesSeleccionadasDespues": 0,
+  "miUnidad": "Ver archivos sin descargarlos (streaming), seleccionado",
+  "sincronizacion": "Reanudada después de excluir Documentos",
+  "estadoFinal": "Actualizado; se ha sincronizado hace menos de un minuto",
+  "archivosRespaldoConfirmados": [
+    "pg_sinac_2026-12-04T21-12-03-893Z.manifest.json",
+    "pg_sinac_2026-12-04T21-12-03-893Z.sha256",
+    "pg_sinac_2026-12-04T21-12-03-893Z.dump.enc"
+  ],
+  "confirmacionPorArchivo": "El contenido se ha subido correctamente / Sincronizado",
+  "documentosBorrados": false,
+  "nota": "No se borraron archivos que ya se hubieran subido. El ejecutor de SINAC copia únicamente los tres archivos de cada respaldo en su carpeta; Drive conserva la sincronización normal de cambios hechos en Mi unidad."
+}

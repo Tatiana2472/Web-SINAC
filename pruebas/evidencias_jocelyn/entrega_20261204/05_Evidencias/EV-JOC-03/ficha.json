@@ -1,0 +1,15 @@
+{
+  "identificador": "EV-JOC-03",
+  "fecha": "04/12/2026 11:32:06.092 UTC-06:00 a 04/12/2026 11:32:09.373 UTC-06:00",
+  "ambiente": "Aplicación local conectada a una base restaurada nueva; infraestructura de laboratorio existente.",
+  "responsable": "Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.",
+  "condicion_inicial": "Tres reservas incluidas en el respaldo y una cuarta creada después; servidor de origen disponible.",
+  "pasos": [
+    "Declarar el incidente y detener el servidor HTTP.",
+    "Aislar la base de origen por cambio de nombre y restaurar en otra base.",
+    "Iniciar la aplicación; comparar datos y probar portada, JavaScript, lectura y nueva reserva."
+  ],
+  "resultado_esperado": "Recuperar los datos del respaldo y volver a operar sin consultar la base original.",
+  "resultado_obtenido": "Tres reservas recuperadas con todos sus campos; cero duplicados y faltantes respecto al respaldo. HTTP y nueva reserva correctos. La cuarta reserva posterior al respaldo no se recuperó, como se esperaba.",
+  "estado": "Aprobada"
+}

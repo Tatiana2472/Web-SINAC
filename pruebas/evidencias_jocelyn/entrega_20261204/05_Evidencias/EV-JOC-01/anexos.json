@@ -1,0 +1,10 @@
+{
+  "archivos": [
+    "respaldo.log",
+    "manifiesto_respaldo.json",
+    "pg_sinac_2026-12-04T17-32-03-398Z.dump.enc",
+    "pg_sinac_2026-12-04T17-32-03-398Z.sha256",
+    "pg_sinac_2026-12-04T17-32-03-398Z.manifest.json"
+  ],
+  "alcance": "Aprobada exclusivamente para el respaldo sintético local; no respalda la base de Laravel Cloud."
+}
