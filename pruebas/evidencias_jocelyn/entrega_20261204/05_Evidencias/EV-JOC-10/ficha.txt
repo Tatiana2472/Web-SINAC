@@ -1,0 +1,23 @@
+EV-JOC-10 Continuidad sobre el origen PostgreSQL final
+
+Identificador: EV-JOC-10
+
+Fecha: 04/12/2026, pendiente al corte de este anexo.
+
+Ambiente: Ambiente final por confirmar con Tatiana y Camila; no se ha ejecutado esta prueba.
+
+Responsable: Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.
+
+Condición inicial: Los scripts y claves actuales corresponden al laboratorio sintético, no al origen final.
+
+Pasos: 1. Confirmar origen PostgreSQL definitivo y custodios con el equipo.; 2. Acordar RPO/RTO y acceso de respaldo; usar variables sin exponer secretos.; 3. Ejecutar respaldo y copia externa desde ese origen, restaurar separado y comprobar servicio, datos e incidente completo.
+
+Resultado esperado: Demostrar continuidad del ambiente que quedará operando y registrar la aceptación de límites.
+
+Resultado obtenido: No ejecutado. No hay respaldo ni restauración del origen final acreditados en estas fichas. Los objetivos operativos y la custodia para pérdida total del equipo tampoco están aprobados.
+
+Estado: Pendiente
+
+Alcance y límites: Jocelyn coordina continuidad. Camila conserva la migración productiva; Tatiana confirma integración y origen; Royner conserva seguridad y carga. Este anexo no ejecuta tareas de esos compañeros.
+
+Anexos: Sin anexos de ejecución; prueba pendiente.

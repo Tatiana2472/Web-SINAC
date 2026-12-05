@@ -1,4 +1,4 @@
-﻿node_modules
+node_modules
 .vs/
 *.sqlite
 *.sqlite-wal
@@ -8,12 +8,20 @@
 *.db-shm
 dist/
 
-# Archivos generados por el sistema de respaldo/restauraciÃ³n
+# Archivos generados por el sistema de respaldo y restauración
 *.sqlite.enc
+*.dump
+*.dump.enc
+*.enc
+*.gz
+*.dpapi
 *.sha256
+*.bak
+*.log
+evidencias_royner.zip
 pruebas/respaldo_restauracion/ultimo_respaldo.json
-pruebas/respaldo_restauracion/respaldo.log
-pruebas/respaldo_restauracion/restauracion.log
+pruebas/respaldo_restauracion/*respaldo*.json
+pruebas/respaldo_restauracion/*restauracion*.json
 pruebas/evidencia_api_persistencia.log
 pruebas/evidencia_api_persistencia.json
 pruebas/rendimiento/resultados_carga.log
@@ -23,3 +31,23 @@ pruebas/rendimiento/resultados_carga.json
 .env
 .env.*
 !.env.example
+
+# Archivos generados durante pruebas de respaldo y restauracion PostgreSQL
+/pruebas/respaldo_restauracion/respaldo_postgresql.log
+/pruebas/respaldo_restauracion/restauracion_postgresql.log
+/pruebas/respaldo_restauracion/ultimo_respaldo_pg.json
+/pruebas/respaldo_restauracion/resultado_restauracion_pg.json
+/pruebas/respaldo_restauracion/ultimo_resultado_tarea_pg.json
+
+# Proteccion de respaldos y secretos PostgreSQL
+*.dump
+*.dump.enc
+*.manifest.json
+*.dpapi
+/.sinac-lab/
+/output/
+
+# Conservar únicamente las evidencias revisadas de Jocelyn
+/pruebas/evidencias_jocelyn/*
+!/pruebas/evidencias_jocelyn/entrega_20261204/
+!/pruebas/evidencias_jocelyn/entrega_20261204/**

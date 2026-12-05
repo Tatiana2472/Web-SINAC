@@ -1,0 +1,9 @@
+[2026-12-04T23:01:48.049Z] === INICIO DE RESTAURACIÓN DE POSTGRESQL 18.6 EN AMBIENTE LIMPIO ===
+[2026-12-04T23:01:48.051Z] Archivo cifrado en la ubicación configurada: pg_sinac_2026-12-04T23-01-46-359Z.dump.enc
+[2026-12-04T23:01:48.051Z] Nota: el manifiesto y el hash independiente deben estar disponibles fuera de la base que se intenta recuperar.
+[2026-12-04T23:01:48.051Z] Base de datos origen de referencia: sinac_lab_test_jocelyn_20261204230131719
+[2026-12-04T23:01:48.051Z] Base de datos destino (ambiente limpio y separado): sinac_lab_restore_jocelyn_20261204230131719
+[2026-12-04T23:01:48.051Z] Hash SHA-256 esperado (.dump.enc):  b55a000bf8c1c95bffdbe8ed640a9bb264ea6372aa0fb591b8f2a2b155d75c61
+[2026-12-04T23:01:48.051Z] Hash SHA-256 calculado (.dump.enc): b55a000bf8c1c95bffdbe8ed640a9bb264ea6372aa0fb591b8f2a2b155d75c61
+[2026-12-04T23:01:48.052Z] Verificación criptográfica SHA-256 en almacenamiento externo: OK (0.04 ms)
+[ERROR] Falló la restauración de PostgreSQL: Unsupported state or unable to authenticate data

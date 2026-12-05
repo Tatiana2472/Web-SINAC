@@ -1,0 +1,70 @@
+{
+  "evidencia": "EV15",
+  "fecha": "2026-12-03",
+  "alcance": "DRY RUN y ejecución de ensayo exclusivamente en PostgreSQL local aislado",
+  "origen": {
+    "ruta": "C:\\Users\\tatia\\AppData\\Local\\Temp\\sinac_restore_67af52ce5e584d90908c6f6637fb150d\\backup.sqlite",
+    "sha256SQLiteRestaurada": "93460C3C2B6BB4680D086CE79CE1C38D31527654019375E0F13B970EFFC648A0",
+    "tamanoBytes": 16384,
+    "integrityCheck": "ok",
+    "reservaciones": 0,
+    "codigosUnicos": 0
+  },
+  "destino": {
+    "host": "127.0.0.1",
+    "puerto": 15433,
+    "base": "sinac_lab_test_dryrun_final_20261203",
+    "tipo": "PostgreSQL temporal nuevo de laboratorio",
+    "esProduccion": false,
+    "esLaravelCloud": false,
+    "esSinacProduccion": false,
+    "registrosIniciales": 0
+  },
+  "dryRun": {
+    "resultado": "VALIDACION_COMPLETADA_SIN_ESCRITURA",
+    "codigoSalida": 0,
+    "origen": 0,
+    "integridad": "ok",
+    "escrituras": 0
+  },
+  "ejecucionEnsayo": {
+    "resultado": "EJECUCION_COMPLETADA_EN_TRANSACCION",
+    "codigoSalida": 0,
+    "confirmSourceYTarget": true,
+    "destinoAntes": 0,
+    "destinoDespues": 0,
+    "filasProcesadas": 0
+  },
+  "esquema": {
+    "tablaReservaciones": true,
+    "tipoId": "bigint",
+    "createdAt": "timestamp with time zone",
+    "cantidadVisitantes": "integer CHECK 1..100",
+    "montoTotal": "numeric CHECK >= 0",
+    "codigoUnico": true,
+    "duplicados": 0,
+    "secuenciaObservada": "reservaciones_id_seq last_value=4 después de pruebas HTTP sintéticas"
+  },
+  "api": {
+    "base": "sinac_lab_test_dryrun_final_20261203",
+    "puertoHttp": 3315,
+    "sinToken": 401,
+    "camposInvalidos": 400,
+    "cantidadInvalida": 400,
+    "reservacionesSinteticasCreadas": 3,
+    "persistenciaAntesReinicio": "3/3",
+    "persistenciaDespuesReinicio": "3/3"
+  },
+  "rollback": {
+    "base": "sinac_lab_test_rollback_final_20261203",
+    "origenSintetico": true,
+    "codigoSalida": 1,
+    "resultado": "conflicto rechazado y ROLLBACK aplicado",
+    "registrosAntes": 2,
+    "registrosDespues": 2,
+    "codigosUnicosDespues": 2,
+    "cambiosParciales": false
+  },
+  "estado": "APROBADO_EN_LABORATORIO; NO_APROBADO_PARA_PRODUCCION",
+  "observacion": "Cero registros en la copia restaurada describe solo esta instancia y no demuestra ausencia histórica de reservaciones."
+}

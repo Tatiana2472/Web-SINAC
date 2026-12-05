@@ -1,22 +1,32 @@
 # Entrega Individual: Respaldos y Recuperación de PostgreSQL 18.6 — Proyecto SINAC
 
-**Responsable:** Royner Gutiérrez Ugalde (`gutierrezroyner3@gmail.com`)  
-**Curso:** ITI-625 Proyecto Integrador II  
-**Fecha de ejecución:** 20 de noviembre de 2026  
+**Responsable:** Royner Gutiérrez Ugalde
+**Curso:** ITI-625 Proyecto Integrador II
+**Fecha de ejecución:** 20 de noviembre de 2026
 **Motor de base de datos:** PostgreSQL 18.6 (`pg_dump` / `pg_restore` formato personalizado `-Fc`)
+
+### Alcance y limitaciones de la evidencia
+**Ambiente evaluado:** laboratorio local de PostgreSQL, conectado mediante `127.0.0.1:15432`.
+
+**Naturaleza de los resultados:** los registros incluidos en este documento corresponden a las ejecuciones históricas reportadas por el responsable de las pruebas. No constituyen evidencia de una ejecución en el entorno final de producción de Web-SINAC.
+
+**Automatización:** se implementó un procedimiento que admite ejecución mediante el Programador de tareas de Windows. Sin embargo, los registros presentados no demuestran por sí solos que la tarea se haya ejecutado automáticamente conforme a una programación diaria.
+
+**Almacenamiento:** los respaldos se guardaron en una carpeta privada del equipo utilizado para las pruebas, fuera del repositorio y de Laravel Cloud. Esta ubicación no demuestra por sí sola que exista una copia independiente, accesible después de una pérdida total del equipo.
+
+**Restauración:** los tiempos registrados corresponden a la recuperación de una base PostgreSQL de laboratorio. No incluyen el restablecimiento de la aplicación, configuración de servicios, comprobación del sitio web ni validación de reservas mediante la URL final.
+
+**RPO y RTO:** el RPO de 24 horas y el RTO operativo inferior a cinco minutos deben considerarse objetivos propuestos, no resultados operativos comprobados. Para medir el RTO real será necesario cronometrar desde la declaración del incidente hasta que Web-SINAC vuelva a funcionar y supere las comprobaciones críticas.
+
+**Estado:** evidencia técnica preliminar, pendiente de validación mediante pruebas de respaldo externo y recuperación integral del servicio.
 
 ---
 
-## 1. Implementación y Demostración del Respaldo Automático de PostgreSQL
+## 1. Procedimiento histórico reportado de respaldo PostgreSQL
 
-### Procedimiento implementado
-1. **Automatización del respaldo ([programar_respaldo_pg.ps1](file:///c:/Users/gutie/Proyecto%20integrador/pruebas/respaldo_restauracion/programar_respaldo_pg.ps1) y [respaldo_postgresql.js](file:///c:/Users/gutie/Proyecto%20integrador/pruebas/respaldo_restauracion/respaldo_postgresql.js)):**
-   - Se implementó el script automatizado en Node.js que invoca la herramienta oficial `pg_dump` de PostgreSQL 18.6 con el parámetro `--auto` (ejecutable mediante el Programador de Tareas de Windows `schtasks` a las `02:00 AM` diariamente bajo la tarea `SINAC_Respaldo_Automatico_PostgreSQL` y antes de cada despliegue).
-   - Antes de iniciar el volcado, el script consulta `SHOW server_version;` y `SELECT COUNT(*) FROM reservaciones;` sobre la base de producción (`sinac_produccion`) para registrar en bitácora la cantidad exacta de transacciones confirmadas (`5` reservaciones).
-   - Se ejecuta `pg_dump -Fc --no-owner --no-privileges` para producir un volcado binario comprimido y transaccionalmente consistente en `359.80 ms`.
-   - Se valida inmediatamente la estructura del archivo generado mediante `pg_restore --list`, comprobando que los **8 objetos del catálogo** estén íntegros.
+> Los siguientes registros corresponden a una ejecución histórica reportada por Royner. No representan una ejecución nueva ni demuestran la automatización diaria actual.
 
-### Registro real de ejecución (`respaldo_postgresql.log`)
+### Registro histórico reportado de ejecución (`respaldo_postgresql.log`)
 ```text
 [2026-11-21T05:41:01.392Z] === INICIO DE RESPALDO AUTOMÁTICO DE POSTGRESQL 18.6 ===
 [2026-11-21T05:41:01.395Z] Modo de ejecución: AUTOMÁTICO PROGRAMADO (Tarea Programada / Cron)
@@ -39,26 +49,26 @@
 [2026-11-21T05:41:02.164Z] === RESPALDO AUTOMÁTICO DE POSTGRESQL FINALIZADO EXITOSAMENTE (CÓDIGO 0) ===
 ```
 
-![Respaldo automático de PostgreSQL 18.6](./08_respaldo_automatico_postgresql.png)
-
 ---
 
-## 2. Almacenamiento y Verificación de Copia Cifrada en Almacenamiento Externo
+## 2. Almacenamiento local privado y verificación histórica de integridad
+
+> La ubicación reportada fue una carpeta privada del equipo de pruebas. Esto no demuestra una copia independiente ni fuera del equipo.
 
 ### Procedimiento de cifrado y verificación externa
 1. **Cifrado autenticado AES-256-GCM:** Se deriva una clave de 256 bits mediante `crypto.scryptSync` con `salt` aleatorio de 16 bytes, `IV` de 12 bytes y `AuthTag` de 16 bytes. El archivo `.dump` temporal sin cifrar se elimina inmediatamente (`fs.unlinkSync`).
-2. **Ubicación externa privada:** `C:\Users\gutie\Respaldos_Privados_SINAC_PG` (fuera de Laravel Cloud y fuera del repositorio Git), registrando múltiples ejecuciones automáticas (`05:08:58Z` y `05:41:01Z`).
+2. **Ubicación reportada:** carpeta privada fuera del repositorio y de Laravel Cloud. No se dispone de evidencia verificable de que fuera independiente del equipo de pruebas ni que se haya probado tras una pérdida total.
 3. **Hashes SHA-256 verificados:**
    - **Corrida 1 (`.dump.enc`):** `98e378949699f21ff168c0613a3ac191f8f933e262f21128aaf4dc6dea453173`
    - **Corrida 2 (`.dump.enc`):** `b398ff66487976081117042303698834bd213e07c4f5fcc64a4c4626e50260f1`
 
-![Verificación de copia cifrada en almacenamiento externo](./09_verificacion_externa_sha256_pg.png)
-
 ---
 
-## 3. Restauración en Ambiente Limpio y Medición de RPO y RTO
+## 3. Restauración histórica en ambiente local y medición técnica reportada
 
-### Registro real de ejecución (`restauracion_postgresql.log`)
+> La base histórica `sinac_restaurada_limpia` corresponde a una ejecución anterior. Los scripts corregidos exigen hoy `sinac_lab_restore_*` y nunca sobrescriben una base existente.
+
+### Registro histórico reportado de ejecución (`restauracion_postgresql.log`)
 ```text
 [2026-11-21T05:42:10.266Z] === INICIO DE RESTAURACIÓN DE POSTGRESQL 18.6 EN AMBIENTE LIMPIO ===
 [2026-11-21T05:42:10.270Z] Archivo cifrado en almacenamiento externo: pg_sinac_sinac_produccion_2026-11-21T05-41-01-390Z.dump.enc
@@ -80,4 +90,4 @@
 [2026-11-21T05:42:11.281Z] === RESTAURACIÓN DE POSTGRESQL EN AMBIENTE LIMPIO FINALIZADA EXITOSAMENTE (CÓDIGO 0) ===
 ```
 
-![Restauración en ambiente limpio y medición de RPO y RTO](./10_restauracion_limpia_rpo_rto_pg.png)
+---

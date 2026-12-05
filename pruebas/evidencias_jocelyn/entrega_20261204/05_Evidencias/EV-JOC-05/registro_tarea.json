@@ -1,0 +1,14 @@
+﻿{
+    "tarea":  "SINAC_Jocelyn_Respaldo_Laboratorio",
+    "estado":  "Ready",
+    "sesion":  "20261204173140575",
+    "horaDiaria":  "02:00",
+    "zonaHoraria":  "America/Mexico_City",
+    "inicioDiario":  "2026-12-05T02:00:00-06:00",
+    "disparadorPrueba":  "2026-12-04T11:52:46-06:00",
+    "requiereSesionWindowsAbierta":  true,
+    "requiereEquipoDisponible":  true,
+    "despiertaEquipo":  false,
+    "almacenamientoExternoAutomatico":  false,
+    "alcance":  "LABORATORIO_LOCAL_SINTETICO"
+}

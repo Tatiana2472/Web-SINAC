@@ -1,0 +1,71 @@
+{
+  "evidencia": "EV05",
+  "titulo": "Migracion SQLite a PostgreSQL: rechazo de conflicto y rollback",
+  "fechaEjecucion": "2026-12-03",
+  "zonaHoraria": "America/Mexico_City",
+  "registradoEn": "2026-12-03T19:50:03.6601408Z",
+  "entorno": {
+    "host": "127.0.0.1",
+    "puerto": 15432,
+    "baseLaboratorio": "sinac_lab_migration_codex_20261203",
+    "produccionModificada": false,
+    "laravelCloudModificado": false
+  },
+  "origenSintetico": {
+    "ubicacion": "SQLite temporal fuera del repositorio",
+    "registros": 2,
+    "codigos": [
+      "SINAC-CODEX-ROLLBACK-NEW",
+      "SINAC-CODEX-001"
+    ],
+    "nota": "El segundo registro reutiliza SINAC-CODEX-001 con datos distintos para provocar el conflicto."
+  },
+  "procedimiento": [
+    "Consultar conteo y codigos unicos del destino antes de la prueba.",
+    "Ejecutar sqlite_a_postgresql.js con --execute, --source y --confirm-source explicitos.",
+    "Confirmar el destino con --confirm-target=sinac_lab_migration_codex_20261203 y SINAC_MIGRATION_AUTHORIZED=1.",
+    "Consultar nuevamente conteo y codigos unicos del destino despues del error.",
+    "No se imprimieron contrasenas, tokens ni secretos."
+  ],
+  "transaccion": {
+    "script": "pruebas/migracion/sqlite_a_postgresql.js",
+    "beginLinea": 205,
+    "conflictoLinea": 219,
+    "rollbackLinea": 262,
+    "commitLinea": 256,
+    "rollbackInvocadoPorElCodigo": true,
+    "descripcion": "El conflicto se lanza dentro de la transaccion; el bloque catch ejecuta ROLLBACK mientras transaccionIniciada permanece activa."
+  },
+  "resultadoEsperado": {
+    "codigoSalida": 1,
+    "error": "Conflicto de codigo_reserva; no se sobrescribiran datos",
+    "cambiosParciales": false,
+    "conteoFinalIgualAlInicial": true,
+    "codigosFinalesIgualesALosIniciales": true
+  },
+  "resultadoObtenido": {
+    "codigoSalida": 1,
+    "mensajeError": "[ERROR] Conflicto de codigo_reserva; no se sobrescribiran datos: SINAC-CODEX-001",
+    "antes": {
+      "registros": 2,
+      "codigosUnicos": 2,
+      "codigos": [
+        "SINAC-CODEX-001",
+        "SINAC-CODEX-002"
+      ]
+    },
+    "despues": {
+      "registros": 2,
+      "codigosUnicos": 2,
+      "codigos": [
+        "SINAC-CODEX-001",
+        "SINAC-CODEX-002"
+      ]
+    },
+    "cambiosParcialesAplicados": false,
+    "conteoSinCambios": true,
+    "codigosSinCambios": true
+  },
+  "estadoFinal": "APROBADA_PRUEBA_CONTROLADA_ROLLBACK",
+  "alcance": "Evidencia de laboratorio; no demuestra migracion ni rollback de produccion."
+}

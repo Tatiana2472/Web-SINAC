@@ -1,0 +1,10 @@
+{
+  "archivos": [
+    "resultado.json",
+    "restauracion_descarga.log",
+    "resultado_restauracion_pg.json",
+    "servidor_recuperado.log",
+    "01_archivos_en_google_drive.png"
+  ],
+  "alcance": "El tiempo excluye subida, descarga y declaración de incidente; no se presenta como RTO integral."
+}

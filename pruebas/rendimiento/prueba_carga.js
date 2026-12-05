@@ -6,20 +6,60 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const BASE_URL = process.env.BASE_URL || 'http://localhost:3001';
+const BASE_URL = (process.env.BASE_URL || 'http://127.0.0.1:3001').replace(/\/$/, '');
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
-if (!ADMIN_TOKEN) {
-  console.error('[ERROR] La variable de entorno ADMIN_TOKEN no está definida.');
-  console.error('        Define ADMIN_TOKEN antes de ejecutar las pruebas de carga.');
-  console.error('        Ejemplo (PowerShell): $env:ADMIN_TOKEN="tu_token_secreto"; node pruebas/rendimiento/prueba_carga.js');
+const LAB_AUTHORIZED = process.env.SINAC_LOAD_TEST_AUTHORIZED === '1';
+const LAB_ID = process.env.SINAC_TEST_LAB_ID || '';
+const ALLOW_WRITES = process.env.SINAC_ALLOW_WRITE_TESTS === '1';
+const RUN_ID = process.env.LOAD_RUN_ID || new Date().toISOString().replace(/[:.]/g, '-');
+const EVIDENCE_DIR = path.resolve(process.env.LOAD_EVIDENCE_DIR || path.join(__dirname, 'resultados_carga'));
+
+function parsePositiveEnv(name, fallback, max) {
+  const value = process.env[name];
+  if (value === undefined || value === '') return fallback;
+  if (!/^\d+$/.test(value)) throw new Error(`${name} debe ser un entero positivo`);
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > max) {
+    throw new Error(`${name} debe estar entre 1 y ${max}`);
+  }
+  return parsed;
+}
+
+try {
+  if (!LAB_AUTHORIZED) throw new Error('Prueba bloqueada: configure SINAC_LOAD_TEST_AUTHORIZED=1');
+  if (!/^sinac_lab_[a-z0-9_]+$/i.test(LAB_ID)) {
+    throw new Error('Prueba bloqueada: configure SINAC_TEST_LAB_ID con el patrón sinac_lab_<nombre>');
+  }
+  if (/produccion|production|staging|prd/i.test(LAB_ID)) {
+    throw new Error('Prueba bloqueada: el identificador indica producción o staging');
+  }
+
+  const url = new URL(BASE_URL);
+  const safeHost = ['127.0.0.1', 'localhost'].includes(url.hostname.toLowerCase()) ||
+    url.hostname.toLowerCase().startsWith('sinac-lab-');
+  if (!safeHost || !['http:', 'https:'].includes(url.protocol)) {
+    throw new Error('Prueba bloqueada: BASE_URL no corresponde a un laboratorio permitido');
+  }
+  if (url.protocol === 'https:' && !LAB_AUTHORIZED) {
+    throw new Error('Prueba HTTPS bloqueada sin autorización explícita');
+  }
+} catch (error) {
+  console.error(`[ERROR] ${error.message}`);
   process.exit(1);
 }
+
+if (!ADMIN_TOKEN) {
+  console.error('[ERROR] La variable de entorno ADMIN_TOKEN no está definida.');
+  process.exit(1);
+}
+
 const authHeaders = { Authorization: `Bearer ${ADMIN_TOKEN}` };
-const CONCURRENCIA = 10;
-const SOLICITUDES_POR_CLIENTE = 50; // 500 solicitudes por endpoint (1500 totales)
-const TIMEOUT_PETICION_MS = 5000;   // timeout por petición individual
-const TIMEOUT_TOTAL_MS = 120000;    // timeout total de la prueba completa (2 min)
-const logPath = path.join(__dirname, 'resultados_carga.log');
+const CONCURRENCIA = parsePositiveEnv('LOAD_CONCURRENCY', 5, 20);
+const SOLICITUDES_POR_CLIENTE = parsePositiveEnv('LOAD_REQUESTS_PER_CLIENT', 10, 20);
+const TOTAL_SOLICITUDES_MAX = CONCURRENCIA * SOLICITUDES_POR_CLIENTE;
+const TIMEOUT_PETICION_MS = parsePositiveEnv('LOAD_REQUEST_TIMEOUT_MS', 5000, 30000);
+const TIMEOUT_TOTAL_MS = parsePositiveEnv('LOAD_TOTAL_TIMEOUT_MS', 120000, 600000);
+const logPath = path.join(EVIDENCE_DIR, `resultados_carga_${RUN_ID}.log`);
 
 function calcularPercentil(arrOrdenado, p) {
   if (arrOrdenado.length === 0) return 0;
@@ -124,29 +164,36 @@ async function runTests() {
     return res.status === 200;
   });
 
-  // 2. Prueba sobre POST /api/reservations (Escritura en SQLite WAL)
-  log('Escenario 2/3: POST /api/reservations');
-  const metricaPost = await ejecutarEscenario('POST /api/reservations (Escritura SQLite WAL)', async (c, i) => {
-    const res = await fetch(`${BASE_URL}/api/reservations`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        parque_id: 'pn-volcan-tenorio',
-        nombre_visitante: `Visitante Carga ${c}-${i}`,
-        email_visitante: `carga_${c}_${i}@sinac.test`,
-        telefono_visitante: '+506 0000-0000',
-        cantidad_visitantes: 2,
-        fecha_visita: '2026-11-25',
-      }),
-      signal: AbortSignal.timeout(TIMEOUT_PETICION_MS),
+  // 2. Prueba sobre POST /api/reservations (Escritura PostgreSQL)
+  let metricaPost = null;
+  if (!ALLOW_WRITES) {
+    log('Escenario 2/3 OMITIDO: se requiere SINAC_ALLOW_WRITE_TESTS=1 para crear reservaciones de prueba en PostgreSQL.');
+  } else {
+    log('Escenario 2/3: POST /api/reservations (laboratorio autorizado)');
+    metricaPost = await ejecutarEscenario('POST /api/reservations (Escritura PostgreSQL laboratorio)', async (c, i) => {
+      const fecha = new Date();
+      fecha.setUTCDate(fecha.getUTCDate() + 30);
+      const res = await fetch(`${BASE_URL}/api/reservations`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          parque_id: 'pn-volcan-tenorio',
+          nombre_visitante: 'Visitante Prueba Carga',
+          email_visitante: `carga-${LAB_ID}-${c}-${i}@example.test`,
+          telefono_visitante: '0000-0000',
+          cantidad_visitantes: 1,
+          fecha_visita: fecha.toISOString().slice(0, 10),
+        }),
+        signal: AbortSignal.timeout(TIMEOUT_PETICION_MS),
+      });
+      await res.json();
+      return res.status === 201;
     });
-    await res.json();
-    return res.status === 201;
-  });
+  }
 
-  // 3. Prueba sobre GET /api/reservations (Lectura desde SQLite WAL)
+  // 3. Prueba sobre GET /api/reservations (Consulta PostgreSQL)
   log('Escenario 3/3: GET /api/reservations');
-  const metricaGet = await ejecutarEscenario('GET /api/reservations (Consulta SQLite WAL)', async () => {
+  const metricaGet = await ejecutarEscenario('GET /api/reservations (Consulta PostgreSQL)', async () => {
     const res = await fetch(`${BASE_URL}/api/reservations`, {
       headers: authHeaders,
       signal: AbortSignal.timeout(TIMEOUT_PETICION_MS),
@@ -171,11 +218,16 @@ async function runTests() {
 
   const resultados = {
     fechaEjecucion: new Date().toISOString(),
+    runId: RUN_ID,
     umbrales: {
       porcentajeErroresMaximo: 0,
       p95MaximoMs: 500,
     },
-    escenarios: [metricaHome, metricaGet, metricaPost],
+    scope: 'laboratorio PostgreSQL',
+    labId: LAB_ID,
+    baseUrl: BASE_URL,
+    writeTestsAllowed: ALLOW_WRITES,
+    escenarios: [metricaHome, metricaGet, ...(metricaPost ? [metricaPost] : [])],
     pruebaNegativa400: {
       status: resNeg.status,
       respuesta: bodyNeg,
@@ -197,18 +249,24 @@ async function runTests() {
   }
 
   log(
-    `Prueba Negativa (POST sin campos requeridos): HTTP ${resultados.pruebaNegativa400.status} - Respuesta: ${JSON.stringify(resultados.pruebaNegativa400.respuesta)} (${resultados.pruebaNegativa400.latenciaMs} ms) -> APROBADA`
+    `Prueba Negativa (POST sin campos requeridos): HTTP ${resultados.pruebaNegativa400.status} (${resultados.pruebaNegativa400.latenciaMs} ms) -> ${resultados.pruebaNegativa400.aprobada ? 'COMPROBADA' : 'NO COMPROBADA'}`
   );
-  log('=== PRUEBA DE CARGA FINALIZADA EXITOSAMENTE ===');
+  log('=== PRUEBA DE CARGA COMPLETADA; RESULTADOS SEGÚN MEDICIONES REALES ===');
 
-  fs.writeFileSync(logPath, logs.join('\n') + '\n', 'utf8');
-  fs.writeFileSync(path.join(__dirname, 'resultados_carga.json'), JSON.stringify(resultados, null, 2), 'utf8');
+  fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
+  fs.writeFileSync(logPath, logs.join('\n') + '\n', { encoding: 'utf8', flag: 'wx' });
+  fs.writeFileSync(
+    path.join(EVIDENCE_DIR, `resultados_carga_${RUN_ID}.json`),
+    JSON.stringify(resultados, null, 2),
+    { encoding: 'utf8', flag: 'wx' }
+  );
 }
 
 async function main() {
   // Timeout de seguridad: si la prueba no termina en TIMEOUT_TOTAL_MS, falla con error claro
-  const reloj = new Promise((_, reject) =>
-    setTimeout(
+  let timerId;
+  const reloj = new Promise((_, reject) => {
+    timerId = setTimeout(
       () =>
         reject(
           new Error(
@@ -218,10 +276,15 @@ async function main() {
           )
         ),
       TIMEOUT_TOTAL_MS
-    )
-  );
+    );
+    timerId.unref();
+  });
 
-  await Promise.race([runTests(), reloj]);
+  try {
+    await Promise.race([runTests(), reloj]);
+  } finally {
+    clearTimeout(timerId);
+  }
 }
 
 main().catch((err) => {

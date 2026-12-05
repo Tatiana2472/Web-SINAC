@@ -34,7 +34,7 @@ export function BookingModal({ isOpen, onClose, parkName }: BookingModalProps) {
 
     try {
       const reservation = await dbService.createReservation({
-        parque_id: parkName || 'pn-volcan-tenorio',
+        parque_id: 'pn-volcan-tenorio',
         nombre_visitante: formData.name,
         email_visitante: formData.email,
         telefono_visitante: formData.phone,

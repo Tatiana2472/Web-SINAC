@@ -1,0 +1,55 @@
+{
+  "fecha": "2026-12-04",
+  "fichas": [
+    {
+      "codigo": "EV-JOC-01",
+      "estado": "Aprobada",
+      "ficha": "05_Evidencias/EV-JOC-01/ficha.json"
+    },
+    {
+      "codigo": "EV-JOC-02",
+      "estado": "Aprobada",
+      "ficha": "05_Evidencias/EV-JOC-02/ficha.json"
+    },
+    {
+      "codigo": "EV-JOC-03",
+      "estado": "Aprobada",
+      "ficha": "05_Evidencias/EV-JOC-03/ficha.json"
+    },
+    {
+      "codigo": "EV-JOC-04",
+      "estado": "Aprobada",
+      "ficha": "05_Evidencias/EV-JOC-04/ficha.json"
+    },
+    {
+      "codigo": "EV-JOC-05",
+      "estado": "Aprobada",
+      "ficha": "05_Evidencias/EV-JOC-05/ficha.json"
+    },
+    {
+      "codigo": "EV-JOC-06",
+      "estado": "Aprobada",
+      "ficha": "05_Evidencias/EV-JOC-06/ficha.json"
+    },
+    {
+      "codigo": "EV-JOC-07",
+      "estado": "Aprobada",
+      "ficha": "05_Evidencias/EV-JOC-07/ficha.json"
+    },
+    {
+      "codigo": "EV-JOC-08",
+      "estado": "Aprobada",
+      "ficha": "05_Evidencias/EV-JOC-08/ficha.json"
+    },
+    {
+      "codigo": "EV-JOC-09",
+      "estado": "Aprobada",
+      "ficha": "05_Evidencias/EV-JOC-09/ficha.json"
+    },
+    {
+      "codigo": "EV-JOC-10",
+      "estado": "Pendiente",
+      "ficha": "05_Evidencias/EV-JOC-10/ficha.json"
+    }
+  ]
+}

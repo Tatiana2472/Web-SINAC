@@ -1,0 +1,15 @@
+{
+  "identificador": "EV-JOC-06",
+  "fecha": "04/12/2026 16:38:05 UTC-06:00, disparador horario; confirmación posterior de subida en Drive.",
+  "ambiente": "Programador de tareas de Windows, PostgreSQL local sintético y Google Drive para escritorio.",
+  "responsable": "Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.",
+  "condicion_inicial": "Cliente Drive activo, Documentos excluido y carpeta de respaldos conectada. Se clonaron acción, cuenta y opciones de la tarea diaria en un disparador único de verificación.",
+  "pasos": [
+    "Esperar la ejecución por horario sin invocar Run ni Start-ScheduledTask.",
+    "Consultar el resultado de Windows y del ejecutor; comprobar archivo nuevo y hash.",
+    "Verificar los tres estados de subida en Drive; guardar captura y retirar la tarea temporal."
+  ],
+  "resultado_esperado": "Respaldo generado por horario, íntegro y subido a Drive sin intervención manual en la copia.",
+  "resultado_obtenido": "Windows ejecutó la tarea a las 16:38:05 con resultado 0. El ejecutor registró código 0, cuatro reservas, archivo nuevo y hash correcto. Drive confirmó los tres archivos de 22-38-17-338Z como Sincronizados y estado Actualizado. La tarea diaria se conservó.",
+  "estado": "Aprobada"
+}

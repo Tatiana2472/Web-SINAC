@@ -1,0 +1,8 @@
+Conjunto revisado de evidencia de Jocelyn, corte 04/12/2026.
+Diez fichas: nueve Aprobadas en laboratorio/staging y una Pendiente para el origen final.
+RPO local observado 5,970 s; RTO 2,704 s. Incidente público observado por UptimeRobot: 303 s, distinto del RTO de restauración.
+Los registros históricos mantienen sus fechas y límites. EV-JOC-09 vigente usa la corrida 20261204230131719.
+Se excluyen claves, clústeres locales, respaldos cifrados/binarios y XML de tareas que identifican la cuenta Windows.
+Los manifiestos y hashes permiten identificar los respaldos privados, que no se distribuyen por Git.
+La matriz contiene 25 controles complementarios, no 25 pruebas únicas ni sustitución del bloque histórico de 41.
+El paquete Word/PDF y los anexos completos se comparten por separado.

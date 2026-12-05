@@ -1,0 +1,31 @@
+{
+  "evidencia": "EV16",
+  "fecha": "2026-12-04T02:33:43.732Z",
+  "entorno": {
+    "host": "127.0.0.1",
+    "port": 5432,
+    "database": "sinac_lab_migrator_guards_20261204"
+  },
+  "sourceFiles": "temporales sintéticos fuera del repositorio",
+  "validMigration": {
+    "rows": 2,
+    "manifestCreated": true
+  },
+  "conflict": {
+    "rejected": true,
+    "countBefore": 2,
+    "countAfter": 2,
+    "uniqueBefore": 2,
+    "uniqueAfter": 2
+  },
+  "sequenceProbe": {
+    "lastValueAfterMigration": 2,
+    "nextValueObserved": 3,
+    "note": "La consulta de nextval avanzó únicamente la secuencia de la base de laboratorio; no afectó producción."
+  },
+  "duplicateSourceRejected": true,
+  "wrongSha256Rejected": true,
+  "productionModified": false,
+  "sourceRepositorySqliteUsed": false,
+  "status": "APROBADO_EN_LABORATORIO"
+}

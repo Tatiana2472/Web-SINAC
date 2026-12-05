@@ -1,0 +1,39 @@
+{
+  "evidencia": "EV11",
+  "fecha": "2026-12-03",
+  "entorno": {
+    "host": "127.0.0.1",
+    "puerto": 15432,
+    "base": "sinac_lab_test_schema_codex_20261203",
+    "produccionModificada": false
+  },
+  "ddl": {
+    "archivo": "database/migrations/001_reservaciones_postgresql.sql",
+    "aplicado": true,
+    "incluyeForeignKeyParques": false,
+    "restriccionCantidad101": "RECHAZADA",
+    "restriccionCantidad101Exit": 1
+  },
+  "procedencia": {
+    "archivo": "sinac_schema_valid_20261203.sqlite",
+    "sha256": "5afdbdae3e26de114a652194ae122dc93cda9245357f913df78f893e1dd07f21",
+    "integridad": "ok",
+    "registros": 2,
+    "codigosUnicos": 2
+  },
+  "migracion": {
+    "dryRunExit": 0,
+    "executeExit": 0,
+    "destinoAntes": 0,
+    "destinoDespues": 2,
+    "filasProcesadas": 2
+  },
+  "rollback": {
+    "conflictoExit": 1,
+    "mensaje": "Conflicto de codigo_reserva; no se sobrescribiran datos: SINAC-SCHEMA-001",
+    "conteoFinal": 2,
+    "codigosUnicosFinales": 2,
+    "cambiosParciales": false
+  },
+  "estado": "APROBADO_EN_LABORATORIO_AISLADO"
+}

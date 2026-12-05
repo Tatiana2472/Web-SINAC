@@ -1,0 +1,19 @@
+[2026-12-04T23:01:53.414Z] === INICIO DE RESTAURACIÓN DE POSTGRESQL 18.6 EN AMBIENTE LIMPIO ===
+[2026-12-04T23:01:53.416Z] Archivo cifrado en la ubicación configurada: pg_sinac_2026-12-04T23-01-46-359Z.dump.enc
+[2026-12-04T23:01:53.416Z] Nota: el manifiesto y el hash independiente deben estar disponibles fuera de la base que se intenta recuperar.
+[2026-12-04T23:01:53.416Z] Base de datos origen de referencia: sinac_lab_test_jocelyn_20261204230131719
+[2026-12-04T23:01:53.416Z] Base de datos destino (ambiente limpio y separado): sinac_lab_restore_jocelyn_20261204230131719
+[2026-12-04T23:01:53.416Z] Hash SHA-256 esperado (.dump.enc):  b55a000bf8c1c95bffdbe8ed640a9bb264ea6372aa0fb591b8f2a2b155d75c61
+[2026-12-04T23:01:53.416Z] Hash SHA-256 calculado (.dump.enc): b55a000bf8c1c95bffdbe8ed640a9bb264ea6372aa0fb591b8f2a2b155d75c61
+[2026-12-04T23:01:53.416Z] Verificación criptográfica SHA-256 en almacenamiento externo: OK (0.03 ms)
+[2026-12-04T23:01:53.462Z] Descifrado AES-256-GCM y verificación de etiqueta de autenticación: OK (46.05 ms)
+[2026-12-04T23:01:53.463Z] Hash SHA-256 del volcado pg_dump descifrado: 2d2236af2d350c3a14270bf07dab86ce7dd1c1ad7a91ef4006b9b91a9440dee9 (coincidencia exacta)
+[2026-12-04T23:01:54.462Z] Ambiente limpio 'sinac_lab_restore_jocelyn_20261204230131719' creado y verificado (0 tablas iniciales) en 860.73 ms
+[2026-12-04T23:01:54.621Z] Ejecución de pg_restore en 'sinac_lab_restore_jocelyn_20261204230131719': OK (código de salida 0, 159.30 ms)
+[2026-12-04T23:01:54.879Z] Conteo de registros esperado según manifiesto: 3
+[2026-12-04T23:01:54.879Z] Conteo de registros en base restaurada ('sinac_lab_restore_jocelyn_20261204230131719'): 3
+[2026-12-04T23:01:54.879Z] Códigos de reserva únicos verificados: 3 (Duplicados: 0 | Faltantes respecto al manifiesto: 0)
+[2026-12-04T23:01:54.879Z] Comprobación técnica de integridad de la restauración PostgreSQL: completada; no incluye validación de la aplicación web ni del servicio completo.
+[2026-12-04T23:01:54.879Z] Tiempo técnico medido de restauración PostgreSQL: 1464.68 ms (1.4647 segundos)
+[2026-12-04T23:01:54.879Z] RPO y RTO operativo no se declaran cumplidos hasta realizar pruebas reales documentadas.
+[2026-12-04T23:01:54.879Z] === RESTAURACIÓN DE POSTGRESQL EN AMBIENTE LIMPIO FINALIZADA (CÓDIGO 0) ===

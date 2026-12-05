@@ -1,0 +1,16 @@
+{
+  "fecha": "2026-12-04",
+  "fuente": "Capturas aportadas por Jocelyn",
+  "estado": "Resuelto",
+  "causa": "HTTP 404 No encontrado",
+  "inicioMonitor": "2026-12-04T11:10:38-06:00",
+  "resolucionMonitor": "2026-12-04T11:15:41-06:00",
+  "duracionSegundos": 303,
+  "duracionVisible": "0 h 5 min 3 s",
+  "correoDOWN": "Confirmado en captura anterior, hora visible 11:10 a.m.",
+  "correoUP": "Confirmado por captura Monitor is UP, de alert@uptimerobot.com, hora visible 11:15 a.m.",
+  "portalRecuperado": "Confirmado por Jocelyn y despliegue Deployed capturado",
+  "alcance": "Detección y recuperación de disponibilidad HTTP del entorno público feature-iv-postgresql",
+  "limite": "Duración detectada por UptimeRobot; no identifica la hora exacta de Stop ni el instante exacto de disponibilidad funcional, y no equivale a RTO de restauración desde un respaldo.",
+  "persistenciaReservaciones": "NO VERIFICADA; excluida de esta prueba de alertas"
+}

@@ -1,0 +1,28 @@
+{
+  "inicio": "2026-12-04T22:38:09.708Z",
+  "alcance": "RESPALDO_LABORATORIO_LOCAL_SINTETICO",
+  "solicitudAuto": true,
+  "almacenamientoExternoAutomatico": false,
+  "pruebaDisparadorProgramador": "Verificar por separado LastRunTime/LastTaskResult y horario del Programador",
+  "estado": "APROBADA_GENERACION_RESPALDO",
+  "baseLaboratorio": "sinac_lab_test_jocelyn_20261204173140575_aislada",
+  "archivoCifrado": "pg_sinac_2026-12-04T22-38-17-338Z.dump.enc",
+  "sha256": "679e62510a260a00ea000a317151c1043d34f92ba4a6bbed1a57ff7f65a28403",
+  "archivoNuevo": true,
+  "hashVerificado": true,
+  "reservacionesEnRespaldo": 4,
+  "destinoPrivadoLocal": "C:\\Users\\Admin\\OneDrive\\Documentos\\ChatGPT\\SINAC\\Web-SINAC\\.sinac-lab\\20261204173140575\\respaldos_automaticos",
+  "fechaRespaldo": "2026-12-04T22:38:17.338Z",
+  "copiaCarpetaDrive": {
+    "estado": "COPIADA_Y_VERIFICADA_LOCALMENTE",
+    "destino": "G:\\Mi unidad\\Respaldos_Externos_WebSINAC_Jocelyn\\pg_sinac_2026-12-04T22-38-17-338Z",
+    "archivos": [
+      "pg_sinac_2026-12-04T22-38-17-338Z.dump.enc",
+      "pg_sinac_2026-12-04T22-38-17-338Z.sha256",
+      "pg_sinac_2026-12-04T22-38-17-338Z.manifest.json"
+    ],
+    "sincronizacionRemota": "PENDIENTE de confirmación en Google Drive; la copia local no demuestra subida"
+  },
+  "codigoSalida": 0,
+  "fin": "2026-12-04T22:38:19.398Z"
+}

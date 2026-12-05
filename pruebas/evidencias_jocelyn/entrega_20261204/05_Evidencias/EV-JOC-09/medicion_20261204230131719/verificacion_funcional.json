@@ -1,0 +1,11 @@
+{
+  "instanteUTC": "2026-12-04T23:01:55.942Z",
+  "health": 200,
+  "reservasRecuperadasExactas": 3,
+  "reservaPosteriorAusente": true,
+  "portalHTTP": 200,
+  "archivosJavaScriptHTTP": 200,
+  "accesoSinToken": 401,
+  "nuevaReservaHTTP": 201,
+  "totalDespuesNuevaReserva": 4
+}

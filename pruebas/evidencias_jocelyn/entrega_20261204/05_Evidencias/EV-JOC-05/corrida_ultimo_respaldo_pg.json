@@ -1,0 +1,23 @@
+{
+  "timestamp": "2026-12-04T17:52:50.991Z",
+  "modoEjecucion": "SOLICITUD CON --auto (requiere comprobación del Programador de tareas)",
+  "esEjecucionAuto": true,
+  "codigoSalida": 0,
+  "entorno": "LABORATORIO_LOCAL",
+  "almacenamientoExternoIndependiente": false,
+  "pendienteProduccion": true,
+  "host": "127.0.0.1",
+  "port": "15432",
+  "pgVersion": "18.6",
+  "sourceDatabase": "sinac_lab_test_jocelyn_20261204173140575_aislada",
+  "encryptedFileName": "pg_sinac_2026-12-04T17-52-50-991Z.dump.enc",
+  "hashFileName": "pg_sinac_2026-12-04T17-52-50-991Z.sha256",
+  "sha256Encrypted": "9dae2ffe65eb59454482cfe4b089ce140c543e6065bceaa5e8e04a8a6c6e6832",
+  "sha256Original": "ab23f04cc7967b2d1a3543cc7a17a58ec3d76122cd97af9d6117470c889b7c46",
+  "rawSizeBytes": 4281,
+  "encryptedSizeBytes": 4325,
+  "objetosCatalogo": 6,
+  "totalReservaciones": 4,
+  "tiempoDumpMs": 763.61,
+  "duracionTotalMs": 1541.15
+}

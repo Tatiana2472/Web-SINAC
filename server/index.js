@@ -1,192 +1,404 @@
 import express from 'express';
 import cors from 'cors';
-import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { DatabaseSync } from 'node:sqlite';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { pool, verificarConexion } from './db.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = Number(process.env.PORT || 3001);
+const RESERVATION_RATE = 800;
+const MAX_VISITORS = 100;
+let baseDatosLista = false;
 
-// Retirar cabecera X-Powered-By por seguridad
+// ==========================================
+// 1. CONFIGURACION DE SEGURIDAD
+// ==========================================
+
+// Ocultar informacion sobre Express
 app.disable('x-powered-by');
 
-// Cabeceras de seguridad requeridas: HSTS y X-Content-Type-Options
+// Cabeceras de seguridad
 app.use((req, res, next) => {
-  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader(
+    'Strict-Transport-Security',
+    'max-age=31536000; includeSubDomains'
+  );
+
   res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
   next();
 });
 
-app.use(cors());
-app.use(express.json());
+const NODE_ENV = String(process.env.NODE_ENV || '').toLowerCase();
+const CORS_ALLOWED_ORIGINS = (process.env.CORS_ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
-// Sitio compilado (carpeta dist/)
-const distPath = path.join(__dirname, '../dist');
-app.use(express.static(distPath));
-
-// Configuración de Base de Datos SQLite (modo WAL)
-const dbPath = process.env.DB_PATH || path.join(__dirname, '../database/sinac.sqlite');
-fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-
-const db = new DatabaseSync(dbPath);
-db.exec('PRAGMA journal_mode = WAL;');
-db.exec('PRAGMA synchronous = FULL;');
-db.exec('PRAGMA busy_timeout = 30000;');
-
-db.exec(`
-  CREATE TABLE IF NOT EXISTS reservaciones (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    codigo_reserva TEXT UNIQUE NOT NULL,
-    parque_id TEXT,
-    nombre_visitante TEXT NOT NULL,
-    email_visitante TEXT NOT NULL,
-    telefono_visitante TEXT,
-    cantidad_visitantes INTEGER NOT NULL DEFAULT 1,
-    fecha_visita TEXT NOT NULL,
-    monto_total REAL DEFAULT 0.0,
-    estado TEXT DEFAULT 'Pendiente',
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-  );
-`);
-
-// Eliminar registro de demostración si existiera previamente
-db.exec("DELETE FROM reservaciones WHERE codigo_reserva = 'SINAC-2026-001';");
-
-const insertReservationStmt = db.prepare(`
-  INSERT INTO reservaciones (
-    codigo_reserva,
-    parque_id,
-    nombre_visitante,
-    email_visitante,
-    telefono_visitante,
-    cantidad_visitantes,
-    fecha_visita,
-    monto_total,
-    estado,
-    created_at
-  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-`);
-
-const getAllReservationsStmt = db.prepare(`
-  SELECT
-    id,
-    codigo_reserva,
-    parque_id,
-    nombre_visitante,
-    email_visitante,
-    telefono_visitante,
-    cantidad_visitantes,
-    fecha_visita,
-    monto_total,
-    estado,
-    created_at
-  FROM reservaciones
-  ORDER BY id ASC
-`);
-
-let lastCodeSuffix = 0;
-function generarCodigoReserva() {
-  const base = Number(Date.now().toString().slice(-6));
-  lastCodeSuffix = base <= lastCodeSuffix ? lastCodeSuffix + 1 : base;
-  return `SINAC-${String(lastCodeSuffix).padStart(6, '0')}`;
+if (NODE_ENV === 'production' && CORS_ALLOWED_ORIGINS.length === 0) {
+  throw new Error('CORS_ALLOWED_ORIGINS debe configurarse en producción');
 }
 
-// --- ENDPOINTS REST API SINAC ---
+if (CORS_ALLOWED_ORIGINS.some((origin) => origin === '*')) {
+  throw new Error('CORS_ALLOWED_ORIGINS no admite comodines');
+}
 
+for (const origin of CORS_ALLOWED_ORIGINS) {
+  try {
+    const parsed = new URL(origin);
+    const esHttp = ['http:', 'https:'].includes(parsed.protocol);
+    const noCredenciales = !parsed.username && !parsed.password;
+    const sinRuta = parsed.pathname === '/';
+    const sinConsulta = !parsed.search;
+    const sinFragmento = !parsed.hash;
+    const origenExacto = parsed.origin === origin;
+    if (!esHttp || !noCredenciales || !sinRuta || !sinConsulta || !sinFragmento || !origenExacto) {
+      throw new Error('origen CORS inválido');
+    }
+  } catch {
+    throw new Error(`CORS_ALLOWED_ORIGINS contiene un origen inválido: ${origin}`);
+  }
+}
+
+const allowedOrigins = new Set(CORS_ALLOWED_ORIGINS);
+if (NODE_ENV !== 'production') {
+  allowedOrigins.add('http://localhost:3001');
+  allowedOrigins.add('http://127.0.0.1:3001');
+  allowedOrigins.add('http://localhost:5173');
+  allowedOrigins.add('http://127.0.0.1:5173');
+}
+
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.has(origin)) {
+      callback(null, !origin ? false : { origin: true });
+      return;
+    }
+    callback(null, false);
+  },
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Authorization', 'Content-Type'],
+}));
+app.use(express.json({ limit: '100kb' }));
+
+// ==========================================
+// 2. ARCHIVOS ESTATICOS DEL SITIO
+// ==========================================
+
+const distPath = path.join(__dirname, '../dist');
+
+app.use(express.static(distPath));
+
+// ==========================================
+// 3. BASE DE DATOS POSTGRESQL
+// ==========================================
+
+// Crear la tabla si no existe.
+// No se eliminan registros durante el inicio.
+async function inicializarBaseDatos() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS reservaciones (
+      id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+      codigo_reserva TEXT UNIQUE NOT NULL,
+      parque_id TEXT,
+      nombre_visitante TEXT NOT NULL,
+      email_visitante TEXT NOT NULL,
+      telefono_visitante TEXT,
+      cantidad_visitantes INTEGER NOT NULL DEFAULT 1,
+      fecha_visita TEXT NOT NULL,
+      monto_total NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+      estado TEXT NOT NULL DEFAULT 'Pendiente',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT reservaciones_codigo_no_vacio_check CHECK (btrim(codigo_reserva) <> ''),
+      CONSTRAINT reservaciones_nombre_no_vacio_check CHECK (btrim(nombre_visitante) <> ''),
+      CONSTRAINT reservaciones_email_no_vacio_check CHECK (btrim(email_visitante) <> ''),
+      CONSTRAINT reservaciones_fecha_no_vacia_check CHECK (btrim(fecha_visita) <> ''),
+      CONSTRAINT reservaciones_cantidad_check CHECK (cantidad_visitantes BETWEEN 1 AND 100),
+      CONSTRAINT reservaciones_monto_check CHECK (monto_total >= 0),
+      CONSTRAINT reservaciones_estado_no_vacio_check CHECK (btrim(estado) <> '')
+    );
+  `);
+
+  console.log('[DB] Tabla reservaciones verificada.');
+}
+
+// Diagnóstico mínimo para monitoreo externo; no expone nombres de base, host ni secretos.
+app.get('/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    if (!baseDatosLista) {
+      return res.status(503).json({ status: 'starting', service: 'web-sinac', database: 'initializing' });
+    }
+    return res.status(200).json({ status: 'ok', service: 'web-sinac', database: 'ok' });
+  } catch (error) {
+    console.error('[HEALTH] PostgreSQL no disponible:', error.code || 'DB_ERROR');
+    return res.status(503).json({ status: 'degraded', service: 'web-sinac', database: 'unavailable' });
+  }
+});
+
+// API protegida por la comprobación de disponibilidad ubicada antes de las rutas
+
+app.use('/api', (req, res, next) => {
+  if (!baseDatosLista) {
+    return res.status(503).json({
+      status: 'unavailable',
+      error: 'El servicio de base de datos todavía no está disponible',
+    });
+  }
+  next();
+});
+
+// Codigo unico que no depende del reinicio del servidor
+function generarCodigoReserva() {
+  return `SINAC-${randomUUID()}`;
+}
+
+// ==========================================
+// 4. ENDPOINTS REST API SINAC
+// ==========================================
+
+// Areas de conservacion
 app.get('/api/conservation-areas', (req, res) => {
-  res.json({ status: 'success', data: 'Acceso a Áreas de Conservación de Costa Rica' });
+  res.json({
+    status: 'success',
+    data: 'Acceso a Areas de Conservacion de Costa Rica',
+  });
 });
 
+// Parques nacionales
 app.get('/api/parks', (req, res) => {
-  res.json({ status: 'success', message: 'Lista de Parques Nacionales' });
+  res.json({
+    status: 'success',
+    message: 'Lista de Parques Nacionales',
+  });
 });
 
-app.post('/api/reservations', (req, res) => {
-  const { parque_id, nombre_visitante, email_visitante, telefono_visitante, cantidad_visitantes, fecha_visita } = req.body || {};
+// ==========================================
+// 5. CREAR RESERVACION
+// ==========================================
 
-  if (!nombre_visitante || !email_visitante || !fecha_visita) {
-    return res.status(400).json({ error: 'Faltan campos requeridos (nombre, email, fecha_visita)' });
+app.post('/api/reservations', async (req, res) => {
+  const {
+    parque_id,
+    nombre_visitante,
+    email_visitante,
+    telefono_visitante,
+    cantidad_visitantes,
+    fecha_visita,
+  } = req.body || {};
+
+  // Validar campos obligatorios
+  const nombre = typeof nombre_visitante === 'string' ? nombre_visitante.trim() : '';
+  const email = typeof email_visitante === 'string' ? email_visitante.trim().toLowerCase() : '';
+  const fecha = typeof fecha_visita === 'string' ? fecha_visita.trim() : '';
+
+  if (!nombre || !email || !fecha) {
+    return res.status(400).json({
+      error: 'Faltan campos requeridos (nombre, email, fecha_visita)',
+    });
+  }
+
+  if (nombre.length > 120 || !/^[\p{L}\s.'-]{2,120}$/u.test(nombre)) {
+    return res.status(400).json({ error: 'El nombre de visitante no es válido' });
+  }
+
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ error: 'El correo electrónico no es válido' });
+  }
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+    return res.status(400).json({ error: 'La fecha debe tener formato YYYY-MM-DD' });
+  }
+  const fechaUtc = new Date(`${fecha}T00:00:00Z`);
+  const hoyUtc = new Date();
+  hoyUtc.setUTCHours(0, 0, 0, 0);
+  if (Number.isNaN(fechaUtc.getTime()) || fechaUtc.toISOString().slice(0, 10) !== fecha || fechaUtc < hoyUtc) {
+    return res.status(400).json({ error: 'La fecha de visita no es válida' });
+  }
+
+  const cantidad = cantidad_visitantes == null
+    ? 1
+    : Number(cantidad_visitantes);
+
+  if (!Number.isSafeInteger(cantidad) || cantidad < 1 || cantidad > MAX_VISITORS) {
+    return res.status(400).json({
+      error: 'La cantidad de visitantes debe ser un entero positivo',
+    });
   }
 
   const codigo_reserva = generarCodigoReserva();
-  const parque = parque_id || 'pn-cano-negro';
-  const telefono = telefono_visitante || '';
-  const cantidad = Number(cantidad_visitantes) || 1;
-  const monto_total = cantidad * 800;
+  const parque = parque_id || 'pn-volcan-tenorio';
+  const telefono = typeof telefono_visitante === 'string' ? telefono_visitante.trim() : '';
+  if (telefono.length > 30 || (telefono && !/^[\d+()\s-]+$/.test(telefono))) {
+    return res.status(400).json({ error: 'El teléfono no es válido' });
+  }
+  const monto_total = cantidad * RESERVATION_RATE;
   const estado = 'Pendiente';
   const created_at = new Date().toISOString();
 
   try {
-    const result = insertReservationStmt.run(
-      codigo_reserva,
-      parque,
-      nombre_visitante,
-      email_visitante,
-      telefono,
-      cantidad,
-      fecha_visita,
-      monto_total,
-      estado,
-      created_at
+    // Consulta parametrizada para PostgreSQL
+    const resultado = await pool.query(
+      `
+      INSERT INTO reservaciones (
+        codigo_reserva,
+        parque_id,
+        nombre_visitante,
+        email_visitante,
+        telefono_visitante,
+        cantidad_visitantes,
+        fecha_visita,
+        monto_total,
+        estado,
+        created_at
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+      RETURNING *
+      `,
+      [
+        codigo_reserva,
+        parque,
+        nombre,
+        email,
+        telefono,
+        cantidad,
+        fecha,
+        monto_total,
+        estado,
+        created_at,
+      ]
     );
 
-    const newReservation = {
-      id: Number(result.lastInsertRowid),
-      codigo_reserva,
-      parque_id: parque,
-      nombre_visitante,
-      email_visitante,
-      telefono_visitante: telefono,
-      cantidad_visitantes: cantidad,
-      fecha_visita,
-      monto_total,
-      estado,
-      created_at,
-    };
+    const newReservation = resultado.rows[0];
 
-    console.log('[API] Reservación registrada en SQLite:', newReservation.codigo_reserva);
+    console.log(
+      '[API] Reservacion registrada en PostgreSQL:',
+      newReservation.codigo_reserva
+    );
 
-    res.status(201).json({
+    return res.status(201).json({
       status: 'success',
       message: 'Reservación guardada correctamente',
       data: newReservation,
     });
-  } catch (error) {
-    console.error('[API] Error al guardar reservación en SQLite:', error);
-    res.status(500).json({ error: 'Error al guardar la reservación en la base de datos' });
-  }
-});
 
-app.get('/api/reservations', (req, res) => {
-  const token = process.env.ADMIN_TOKEN;
-  if (!token || req.get('authorization') !== `Bearer ${token}`) {
-    return res.status(401).json({ error: 'No autorizado' });
-  }
-  try {
-    const reservations = getAllReservationsStmt.all();
-    res.json({
-      status: 'success',
-      count: reservations.length,
-      data: reservations,
+  } catch (error) {
+    console.error(
+      '[API] Error al guardar reservacion en PostgreSQL:',
+      error.code || error.message
+    );
+
+    return res.status(500).json({
+      error: 'Error al guardar la reservación en la base de datos',
     });
-  } catch (error) {
-    console.error('[API] Error al consultar reservaciones en SQLite:', error);
-    res.status(500).json({ error: 'Error al consultar las reservaciones' });
   }
 });
 
-// Rutas de React: cualquier ruta que no sea /api devuelve index.html
+// ==========================================
+// 6. CONSULTAR RESERVACIONES
+// ==========================================
+
+app.get('/api/reservations', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!autorizacionValida(req)) {
+    return res.status(401).json({
+      error: 'No autorizado',
+    });
+  }
+
+  try {
+    const resultado = await pool.query(`
+      SELECT
+        id,
+        codigo_reserva,
+        parque_id,
+        nombre_visitante,
+        email_visitante,
+        telefono_visitante,
+        cantidad_visitantes,
+        fecha_visita,
+        monto_total,
+        estado,
+        created_at
+      FROM reservaciones
+      ORDER BY id ASC
+    `);
+
+    return res.json({
+      status: 'success',
+      count: resultado.rowCount,
+      data: resultado.rows,
+    });
+
+  } catch (error) {
+    console.error(
+      '[API] Error al consultar reservaciones en PostgreSQL:',
+      error.code || error.message
+    );
+
+    return res.status(500).json({
+      error: 'Error al consultar las reservaciones',
+    });
+  }
+});
+
+// ==========================================
+// 7. RUTAS DEL SITIO REACT
+// ==========================================
+
+// Todas las rutas GET que no son API devuelven React
 app.use((req, res, next) => {
   if (req.method === 'GET' && !req.path.startsWith('/api')) {
     return res.sendFile(path.join(distPath, 'index.html'));
   }
+
   next();
 });
 
-app.listen(PORT, () => {
-  console.log(`Servidor SINAC escuchando en el puerto ${PORT}`);
-});
+// ==========================================
+// 8. INICIALIZACION DEL SERVIDOR
+// ==========================================
+
+async function iniciarServidor() {
+  if (!process.env.ADMIN_TOKEN || process.env.ADMIN_TOKEN.trim() === '') {
+    throw new Error('ADMIN_TOKEN no está configurado');
+  }
+
+  app.listen(PORT, () => {
+    console.log(`Servidor SINAC escuchando en el puerto ${PORT}`);
+  });
+
+  try {
+    await verificarConexion();
+    await inicializarBaseDatos();
+    baseDatosLista = true;
+    console.log('[DB] PostgreSQL disponible y esquema inicializado.');
+  } catch (error) {
+    baseDatosLista = false;
+    console.error(
+      '[DB] PostgreSQL no disponible o inicialización incompleta:',
+      error.code || 'DB_ERROR'
+    );
+  }
+}
+
+function autorizacionValida(req) {
+  const token = process.env.ADMIN_TOKEN;
+  if (!token) return false;
+
+  const autorizacion = req.get('authorization') || '';
+  const prefijo = 'Bearer ';
+  if (!autorizacion.startsWith(prefijo)) return false;
+
+  const recibido = Buffer.from(autorizacion.slice(prefijo.length));
+  const esperado = Buffer.from(token);
+  return recibido.length === esperado.length && timingSafeEqual(recibido, esperado);
+}
+
+iniciarServidor();

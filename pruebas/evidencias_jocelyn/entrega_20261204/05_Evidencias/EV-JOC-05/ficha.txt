@@ -1,0 +1,23 @@
+EV-JOC-05 Ejecución por el Programador de tareas
+
+Identificador: EV-JOC-05
+
+Fecha: 04/12/2026 11:52:46 UTC-06:00, según el Programador de tareas.
+
+Ambiente: Windows del equipo de Jocelyn; base sintética local.
+
+Responsable: Jocelyn, responsable del bloque; pruebas locales ejecutadas con asistencia mediante scripts. Las acciones públicas fueron realizadas manualmente por Jocelyn.
+
+Condición inicial: Tarea diaria registrada a las 02:00 de Ciudad de México y disparador de prueba de una sola ejecución.
+
+Pasos: 1. Registrar la tarea con secretos fuera de sus argumentos.; 2. Esperar el disparador de prueba sin ejecutar manualmente la tarea.; 3. Consultar LastRunTime y LastTaskResult; recalcular el hash del archivo nuevo.
+
+Resultado esperado: Ejecución por horario, salida 0 y nuevo respaldo cifrado íntegro.
+
+Resultado obtenido: Windows registró la ejecución a las 11:52:46 y resultado 0. El ejecutor terminó con código 0; produjo un respaldo nuevo de cuatro reservas con hash correcto.
+
+Estado: Aprobada
+
+Alcance y límites: Requiere equipo encendido, sesión abierta y archivos disponibles. Esta ejecución fue anterior a conectar la copia a Drive; no prueba por sí sola todo el circuito programado hasta la nube.
+
+Anexos: registro_tarea.json, verificacion_programador.json, tarea_registrada.xml, corrida_resultado.json, corrida_ultimo_respaldo_pg.json, corrida_ejecucion.log

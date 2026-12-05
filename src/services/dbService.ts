@@ -1,7 +1,7 @@
 /**
  * dbService.ts
  * Servicio de conexión a la Base de Datos del SINAC para el frontend React.
- * Soporta conexión con API REST Backend (Express/SQLite) y respaldo persistente en LocalStorage.
+ * Se conecta al backend Express/PostgreSQL mediante API REST.
  */
 
 export interface Reservacion {
@@ -20,8 +20,6 @@ export interface Reservacion {
 
 // Ruta relativa: funciona en localhost:3001 y en Laravel Cloud (mismo dominio)
 const API_BASE_URL = '/api';
-const LOCAL_STORAGE_KEY = 'sinac_reservaciones_db';
-
 export const dbService = {
   /**
    * Guarda una nueva reservación en la Base de Datos.
@@ -38,7 +36,6 @@ export const dbService = {
     }
 
     const result = await response.json();
-    this.saveToLocalStorage(result.data);
     return result.data;
   },
 
@@ -46,31 +43,9 @@ export const dbService = {
    * Obtiene todas las reservaciones guardadas en la Base de Datos.
    */
   async getReservations(): Promise<Reservacion[]> {
-    try {
-      const response = await fetch(`${API_BASE_URL}/reservations`);
-      if (response.ok) {
-        const result = await response.json();
-        return result.data;
-      }
-    } catch (error) {
-      console.warn('[DB Service] Leyendo de almacenamiento local:', error);
-    }
-
-    const localData = localStorage.getItem(LOCAL_STORAGE_KEY);
-    return localData ? JSON.parse(localData) : [];
-  },
-
-  /**
-   * Método auxiliar interno para persistencia local.
-   */
-  saveToLocalStorage(newRes: Reservacion) {
-    const existing = this.getLocalReservations();
-    existing.unshift(newRes);
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(existing));
-  },
-
-  getLocalReservations(): Reservacion[] {
-    const localData = localStorage.getItem(LOCAL_STORAGE_KEY);
-    return localData ? JSON.parse(localData) : [];
+    const response = await fetch(`${API_BASE_URL}/reservations`);
+    if (!response.ok) throw new Error(`Error ${response.status} al consultar reservaciones`);
+    const result = await response.json();
+    return result.data;
   }
 };

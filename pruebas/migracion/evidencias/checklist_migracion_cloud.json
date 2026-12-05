@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-12-03T08:10:20.065Z",
+  "scope": "Laravel Cloud; no deployment or production mutation was executed",
+  "urlConfigured": false,
+  "checks": {
+    "productionDatabaseProvisioned": "PENDIENTE",
+    "productionBackupVerified": "PENDIENTE",
+    "productionMaintenanceWindowAuthorized": "PENDIENTE",
+    "migrationExecutedWithExplicitAuthorization": "PENDIENTE",
+    "sourceReservationCountCaptured": "PENDIENTE",
+    "targetReservationCountAndCodesVerified": "PENDIENTE",
+    "redeployPersistenceVerified": "PENDIENTE",
+    "adminTokenRotated": "PENDIENTE",
+    "adminEndpointWithoutToken": "PENDIENTE",
+    "adminEndpointWithRotatedToken": "PENDIENTE",
+    "rollbackPlanAvailable": "PENDIENTE",
+    "productionApprovedByEvidence": "NO_APROBADO"
+  }
+}

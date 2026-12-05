@@ -1,0 +1,49 @@
+{
+  "evidencia": "EV13",
+  "fecha": "2026-12-03",
+  "alcance": "Comprobaciones de solo lectura; sin cambios en Cloud, producción o datos",
+  "laravelCloud": {
+    "aplicacionWebSinac": "BLOQUEADO",
+    "entornoProduction": "BLOQUEADO",
+    "despliegueRamaVersionPublicada": "NO_VERIFICADO",
+    "usoSQLiteProduccion": "NO_VERIFICADO",
+    "esquemaSinacProduccion": "BLOQUEADO",
+    "hostPuertoTls": "BLOQUEADO",
+    "configuracionBackend": "CONFIRMADO_EN_CODIGO",
+    "diferenciaCodigoPublicado": "NO_VERIFICADO"
+  },
+  "sqliteProduccion": {
+    "rutaFuente": "BLOQUEADO",
+    "tablas": "BLOQUEADO",
+    "conteos": "BLOQUEADO",
+    "integrityCheck": "BLOQUEADO",
+    "registrosConservar": "BLOQUEADO",
+    "datosPersonalesMostrados": false
+  },
+  "postgresqlDestino": {
+    "esquema": "BLOQUEADO",
+    "vacioOConDatos": "BLOQUEADO",
+    "compatibilidadReservaciones": "BLOQUEADO_PRODUCTIVO_COMPROBADA_SOLO_EN_LABORATORIO",
+    "conflictos": "BLOQUEADO",
+    "laboratorioDisponible": true,
+    "laboratorioHost": "127.0.0.1",
+    "laboratorioPuerto": 15432
+  },
+  "codigoLocal": {
+    "rama": "integracion/v-entregable",
+    "commit": "c1b7d8ddd824260f6f9cf8e796ba75e8d3f3baa8",
+    "configuracionConfirmada": ["DATABASE_URL PostgreSQL", "DB_HOST", "DB_PORT", "DB_DATABASE", "DB_USERNAME", "DB_PASSWORD", "TLS remoto verificado"]
+  },
+  "bloqueosAntesDeAutorizarCorte": [
+    "Acceso de solo lectura al proyecto y entorno production de Laravel Cloud",
+    "Fuente SQLite productiva o respaldo de corte autorizado",
+    "SHA-256, integrity_check, tablas, conteos y códigos únicos de la fuente real",
+    "Acceso de solo lectura al PostgreSQL destino y confirmación de sinac_produccion",
+    "Comparación release publicado versus commit objetivo",
+    "Ventana de corte y autorización formal"
+  ],
+  "estadoFinal": "NO_LISTO_PARA_EJECUTAR",
+  "migracionEjecutada": false,
+  "redeployEjecutado": false,
+  "secretosImpresos": false
+}

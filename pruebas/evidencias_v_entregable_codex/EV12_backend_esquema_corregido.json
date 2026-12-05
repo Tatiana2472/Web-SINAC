@@ -1,0 +1,16 @@
+{
+  "evidencia": "EV12",
+  "fecha": "2026-12-03",
+  "base": "sinac_lab_test_schema_codex_20261203",
+  "host": "127.0.0.1",
+  "puertoPostgreSQL": 15432,
+  "puertoHttp": 3313,
+  "autenticacionSinToken": 401,
+  "validacionCampos": 400,
+  "validacionCantidad": 400,
+  "reservasCreadas": 3,
+  "persistenciaAntesReinicio": 3,
+  "persistenciaDespuesReinicio": 3,
+  "estado": "APROBADO_EN_LABORATORIO_AISLADO",
+  "redeployProduccion": false
+}

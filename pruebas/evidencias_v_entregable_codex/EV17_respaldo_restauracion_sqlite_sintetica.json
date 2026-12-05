@@ -1,0 +1,50 @@
+{
+  "evidencia": "EV17",
+  "fecha": "2026-12-04T03:21:34.789Z",
+  "fase": "2.2",
+  "entorno": "Laboratorio Windows; SQLite sintética fuera del repositorio; respaldos y metadatos temporales fuera del repositorio",
+  "produccionModificada": false,
+  "sqliteOriginalModificada": false,
+  "resultado": "APROBADO_EN_LABORATORIO_SINTETICO",
+  "backup": {
+    "metodo": "node:sqlite backup API",
+    "cifrado": "AES-256-GCM",
+    "derivacionClave": "scrypt",
+    "saltBytes": 16,
+    "ivBytes": 12,
+    "authTagBytes": 16,
+    "totalRegistros": 1,
+    "sha256Cifrado": "aeb7d87f4cf2db4d1cdea9e864da0ac4be224d20102a2bfa2cc975fd3d5179ac",
+    "sha256SQLiteRaw": "7b2e30ab474a8f0ddd6d077f90dade36286287c96ccf165ad97380251531f87f",
+    "metadatosExitosamenteFueraDelRepositorio": true,
+    "codigoSalida": 0
+  },
+  "restauracion": {
+    "basesAbiertasReadOnly": true,
+    "baseOriginalReadOnly": true,
+    "baseRestauradaReadOnly": true,
+    "hashCifradoEsperadoCalculadoCoincide": true,
+    "descifradoAES256GCM": "OK",
+    "sha256SQLiteDescifradoCoincide": true,
+    "pragmaIntegrityCheck": "ok",
+    "conteoOriginal": 1,
+    "conteoRestaurado": 1,
+    "diferenciaFaltantes": 0,
+    "rtoMedidoMs": 46.16,
+    "codigoSalida": 0
+  },
+  "corsHealth": {
+    "corsProduccionSinListaRechazado": true,
+    "corsOrigenPermitidoVerificado": true,
+    "corsOrigenDenegadoSinCabeceraAllowOrigin": true,
+    "health503Verificado": true,
+    "health503Cuerpo": "status=degraded, service=web-sinac, database=unavailable",
+    "credencialesNoExpuestas": true
+  },
+  "pendientes": [
+    "Ejecutar /health con PostgreSQL disponible para verificar HTTP 200.",
+    "Ejecutar las suites API y de migración con variables locales autorizadas.",
+    "Validar el respaldo SQLite cifrado real de producción con su contraseña autorizada y formato declarado.",
+    "Realizar migración productiva o restauración PostgreSQL real; no autorizadas."
+  ]
+}

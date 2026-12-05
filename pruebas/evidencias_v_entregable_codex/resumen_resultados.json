@@ -1,0 +1,17 @@
+{
+  "fecha": "2026-12-03",
+  "alcance": "Laboratorio local PostgreSQL 18.6 en 127.0.0.1:15432",
+  "produccionModificada": false,
+  "puntos": {
+    "5_funcionalidad": "APROBADO_LABORATORIO",
+    "6_seguridad": "APROBADO_CONTROLES_EJERCITADOS",
+    "7_continuidad_recuperacion": "APROBADO_TECNICO_LABORATORIO",
+    "9_migracion_postgresql": "APROBADO_SIMULACION_AISLADA"
+  },
+  "pendientes": [
+    "prueba de carga con ventana y destino aprobados",
+    "Laravel Cloud y redeploy de producción",
+    "almacenamiento externo independiente"
+  ],
+  "secretosIncluidos": false
+}

@@ -1,0 +1,3 @@
+# Conservar exactamente registros, saltos de línea y columnas de consola.
+# Los controles de espacios del código no deben reescribir evidencia original.
+pruebas/evidencias_jocelyn/entrega_20261204/** -text -whitespace

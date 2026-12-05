@@ -1,0 +1,15 @@
+{
+  "archivos": [
+    "resultado_copia.json",
+    "confirmacion_cliente_drive.json",
+    "registro_disparador.json",
+    "resultado_programador.json",
+    "resultado_ejecutor.json",
+    "ejecucion_respaldo.log",
+    "confirmacion_circuito.json",
+    "cierre_prueba.json",
+    "tarea_prueba.xml",
+    "drive_subida_confirmada.png"
+  ],
+  "alcance": "Circuito completo comprobado en laboratorio con un disparador único que usa la misma acción y cuenta de la tarea diaria. La confirmación de subida procede del cliente de Drive. No acredita producción ni nuevas restauraciones de este segundo respaldo."
+}
