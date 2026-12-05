@@ -1,0 +1,252 @@
+{
+  "fechaEjecucion": "2026-12-05T04:40:22.828Z",
+  "responsable": "Royner Gutiérrez Ugalde",
+  "urlEvaluada": "https://web-sinac-production-khogar.laravel.cloud",
+  "modoSeguridad": "Solo lectura GET + 1 validación negativa POST {} (HTTP 400); cero registros insertados",
+  "tls": {
+    "hostname": "web-sinac-production-khogar.laravel.cloud",
+    "authorized": true,
+    "authorizationError": null,
+    "protocol": "TLSv1.3",
+    "cipher": "TLS_AES_256_GCM_SHA384 (TLSv1.3)",
+    "subject": {
+      "CN": "laravel.cloud"
+    },
+    "issuer": {
+      "C": "US",
+      "O": "Google Trust Services",
+      "CN": "WE1"
+    },
+    "subjectaltname": "DNS:laravel.cloud, DNS:*.laravel.cloud",
+    "validFrom": "Nov 29 22:22:16 2026 GMT",
+    "validTo": "Feb 27 23:21:59 2027 GMT",
+    "diasVigenciaRestantes": 84,
+    "fingerprint256": "7D:FB:00:7B:0D:A6:07:97:C7:E3:B1:AF:90:99:52:1D:37:88:CB:1A:F2:D2:EC:95:85:88:40:AA:F8:AB:F0:B6"
+  },
+  "httpsYCabeceras": {
+    "redireccionHttpAHttps": {
+      "urlSolicitada": "http://web-sinac-production-khogar.laravel.cloud/",
+      "statusHttp": 301,
+      "locationHeader": "https://web-sinac-production-khogar.laravel.cloud/",
+      "redirigeAHttps": true
+    },
+    "respuestaHttpsPrincipal": {
+      "url": "https://web-sinac-production-khogar.laravel.cloud/",
+      "statusHttp": 200,
+      "cabecerasSeguridad": {
+        "strictTransportSecurity": "max-age=31536000; includeSubDomains",
+        "xContentTypeOptions": "nosniff",
+        "xFrameOptions": null,
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "xPoweredBy": null,
+        "server": "cloudflare"
+      }
+    },
+    "endpointsComprobadosSinEscritura": {
+      "conservationAreas": {
+        "statusHttp": 200,
+        "statusCampo": "success"
+      },
+      "healthEndpoint": {
+        "statusHttp": 200,
+        "contentType": "text/html; charset=utf-8"
+      },
+      "reservationsSinToken": {
+        "statusHttp": 401
+      },
+      "postNegativoSinCampos": {
+        "statusHttp": 400,
+        "latenciaMs": 188.58,
+        "respuesta": {
+          "error": "Faltan campos requeridos (nombre, email, fecha_visita)"
+        }
+      }
+    }
+  },
+  "escalamientoCapacidadHttps": [
+    {
+      "escenario": "GET / (Página Principal HTTPS)",
+      "concurrenciaVUs": 5,
+      "totalSolicitudes": 50,
+      "exitosas": 50,
+      "fallidas": 0,
+      "fallosRed": 0,
+      "codigosHttp": {
+        "200": 50
+      },
+      "porcentajeErrores": 0,
+      "rps": 36.95,
+      "duracionSeg": 1.35,
+      "minMs": 63.74,
+      "promedioMs": 122.72,
+      "p50Ms": 121.15,
+      "p95Ms": 222.28,
+      "p99Ms": 224.1,
+      "maxMs": 224.1,
+      "cumpleCriterioErroresMenor1Pct": true,
+      "cumpleCriterioP95Menor1000Ms": true,
+      "cumpleMetaEstrictaP95Menor500Ms": true
+    },
+    {
+      "escenario": "GET /api/conservation-areas (API Pública HTTPS)",
+      "concurrenciaVUs": 5,
+      "totalSolicitudes": 50,
+      "exitosas": 50,
+      "fallidas": 0,
+      "fallosRed": 0,
+      "codigosHttp": {
+        "200": 50
+      },
+      "porcentajeErrores": 0,
+      "rps": 36.32,
+      "duracionSeg": 1.38,
+      "minMs": 107.29,
+      "promedioMs": 130.08,
+      "p50Ms": 124.42,
+      "p95Ms": 166.18,
+      "p99Ms": 239.83,
+      "maxMs": 239.83,
+      "cumpleCriterioErroresMenor1Pct": true,
+      "cumpleCriterioP95Menor1000Ms": true,
+      "cumpleMetaEstrictaP95Menor500Ms": true
+    },
+    {
+      "escenario": "GET / (Página Principal HTTPS)",
+      "concurrenciaVUs": 10,
+      "totalSolicitudes": 100,
+      "exitosas": 100,
+      "fallidas": 0,
+      "fallosRed": 0,
+      "codigosHttp": {
+        "200": 100
+      },
+      "porcentajeErrores": 0,
+      "rps": 77.55,
+      "duracionSeg": 1.29,
+      "minMs": 67.57,
+      "promedioMs": 115.1,
+      "p50Ms": 113.91,
+      "p95Ms": 167.68,
+      "p99Ms": 224.92,
+      "maxMs": 273.56,
+      "cumpleCriterioErroresMenor1Pct": true,
+      "cumpleCriterioP95Menor1000Ms": true,
+      "cumpleMetaEstrictaP95Menor500Ms": true
+    },
+    {
+      "escenario": "GET /api/conservation-areas (API Pública HTTPS)",
+      "concurrenciaVUs": 10,
+      "totalSolicitudes": 100,
+      "exitosas": 100,
+      "fallidas": 0,
+      "fallosRed": 0,
+      "codigosHttp": {
+        "200": 100
+      },
+      "porcentajeErrores": 0,
+      "rps": 63.79,
+      "duracionSeg": 1.57,
+      "minMs": 107.51,
+      "promedioMs": 132.52,
+      "p50Ms": 123.75,
+      "p95Ms": 215.23,
+      "p99Ms": 225.61,
+      "maxMs": 227.15,
+      "cumpleCriterioErroresMenor1Pct": true,
+      "cumpleCriterioP95Menor1000Ms": true,
+      "cumpleMetaEstrictaP95Menor500Ms": true
+    },
+    {
+      "escenario": "GET / (Página Principal HTTPS)",
+      "concurrenciaVUs": 20,
+      "totalSolicitudes": 200,
+      "exitosas": 200,
+      "fallidas": 0,
+      "fallosRed": 0,
+      "codigosHttp": {
+        "200": 200
+      },
+      "porcentajeErrores": 0,
+      "rps": 138.59,
+      "duracionSeg": 1.44,
+      "minMs": 61.39,
+      "promedioMs": 123.81,
+      "p50Ms": 116.83,
+      "p95Ms": 189.11,
+      "p99Ms": 227.1,
+      "maxMs": 273.71,
+      "cumpleCriterioErroresMenor1Pct": true,
+      "cumpleCriterioP95Menor1000Ms": true,
+      "cumpleMetaEstrictaP95Menor500Ms": true
+    },
+    {
+      "escenario": "GET /api/conservation-areas (API Pública HTTPS)",
+      "concurrenciaVUs": 20,
+      "totalSolicitudes": 200,
+      "exitosas": 200,
+      "fallidas": 0,
+      "fallosRed": 0,
+      "codigosHttp": {
+        "200": 200
+      },
+      "porcentajeErrores": 0,
+      "rps": 130.89,
+      "duracionSeg": 1.53,
+      "minMs": 106.44,
+      "promedioMs": 130.61,
+      "p50Ms": 123.29,
+      "p95Ms": 201.71,
+      "p99Ms": 223.57,
+      "maxMs": 312.09,
+      "cumpleCriterioErroresMenor1Pct": true,
+      "cumpleCriterioP95Menor1000Ms": true,
+      "cumpleMetaEstrictaP95Menor500Ms": true
+    },
+    {
+      "escenario": "GET / (Página Principal HTTPS)",
+      "concurrenciaVUs": 35,
+      "totalSolicitudes": 350,
+      "exitosas": 350,
+      "fallidas": 0,
+      "fallosRed": 0,
+      "codigosHttp": {
+        "200": 350
+      },
+      "porcentajeErrores": 0,
+      "rps": 246.76,
+      "duracionSeg": 1.42,
+      "minMs": 61.23,
+      "promedioMs": 120.29,
+      "p50Ms": 114.81,
+      "p95Ms": 169.77,
+      "p99Ms": 295.35,
+      "maxMs": 342.69,
+      "cumpleCriterioErroresMenor1Pct": true,
+      "cumpleCriterioP95Menor1000Ms": true,
+      "cumpleMetaEstrictaP95Menor500Ms": true
+    },
+    {
+      "escenario": "GET /api/conservation-areas (API Pública HTTPS)",
+      "concurrenciaVUs": 35,
+      "totalSolicitudes": 350,
+      "exitosas": 350,
+      "fallidas": 0,
+      "fallosRed": 0,
+      "codigosHttp": {
+        "200": 350
+      },
+      "porcentajeErrores": 0,
+      "rps": 230.82,
+      "duracionSeg": 1.52,
+      "minMs": 102.68,
+      "promedioMs": 126.12,
+      "p50Ms": 116.21,
+      "p95Ms": 215.18,
+      "p99Ms": 240.66,
+      "maxMs": 286.01,
+      "cumpleCriterioErroresMenor1Pct": true,
+      "cumpleCriterioP95Menor1000Ms": true,
+      "cumpleMetaEstrictaP95Menor500Ms": true
+    }
+  ]
+}

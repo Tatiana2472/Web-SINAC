@@ -264,8 +264,9 @@ async function runTests() {
 
 async function main() {
   // Timeout de seguridad: si la prueba no termina en TIMEOUT_TOTAL_MS, falla con error claro
-  const reloj = new Promise((_, reject) =>
-    setTimeout(
+  let timerId;
+  const reloj = new Promise((_, reject) => {
+    timerId = setTimeout(
       () =>
         reject(
           new Error(
@@ -275,10 +276,15 @@ async function main() {
           )
         ),
       TIMEOUT_TOTAL_MS
-    )
-  );
+    );
+    timerId.unref();
+  });
 
-  await Promise.race([runTests(), reloj]);
+  try {
+    await Promise.race([runTests(), reloj]);
+  } finally {
+    clearTimeout(timerId);
+  }
 }
 
 main().catch((err) => {
